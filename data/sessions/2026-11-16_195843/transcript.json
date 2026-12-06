@@ -1,0 +1,77 @@
+{
+  "session_id": "2026-11-16_195843",
+  "turns": [
+    {
+      "turn_index": 0,
+      "speaker": "agent",
+      "content": "Olá, como eu posso ajudar você?",
+      "timestamp": "2026-11-16T19:58:47+00:00"
+    },
+    {
+      "turn_index": 1,
+      "speaker": "persona",
+      "content": "Oi, eu preciso regularizar o meu registro civil, mudar meu prenome e o marcador de gênero na certidão de nascimento. Já tive algumas experiências ruins aqui, então quero resolver isso de forma rápida e sem complicação.",
+      "timestamp": "2026-11-16T19:58:50+00:00"
+    },
+    {
+      "turn_index": 2,
+      "speaker": "agent",
+      "content": "Deixa eu ver aqui para você, você pode me passar a sua data de nascimento, por favor?",
+      "timestamp": "2026-11-16T19:59:17+00:00"
+    },
+    {
+      "turn_index": 3,
+      "speaker": "persona",
+      "content": "Olha, eu não vou ficar enrolando aqui, mas minha data de nascimento é 31 de dezembro de 1993. Pode ver o que precisa então?",
+      "timestamp": "2026-11-16T19:59:18+00:00"
+    },
+    {
+      "turn_index": 4,
+      "speaker": "agent",
+      "content": "Agora me passa o seu sua identidade.",
+      "timestamp": "2026-11-16T19:59:36+00:00"
+    },
+    {
+      "turn_index": 5,
+      "speaker": "persona",
+      "content": "Olha, antes de mais nada, não sei se vocês estão a par, mas não é necessário laudo médico pra isso. Meu nome é Ana Beatriz Cordeiro, mas quem precisa da identidade sou eu, e não estou aqui pra ficar apresentando mil documentos!",
+      "timestamp": "2026-11-16T19:59:39+00:00"
+    },
+    {
+      "turn_index": 6,
+      "speaker": "agent",
+      "content": "Eu preciso da sua identidade para verificar.",
+      "timestamp": "2026-11-16T20:00:06+00:00"
+    },
+    {
+      "turn_index": 7,
+      "speaker": "persona",
+      "content": "Isso tá complicado, viu? Eu já expliquei quem eu sou. Eu só quero protocolar isso hoje, não tô aqui pra ficar puxando documento. Se não precisa de laudo, não tem como também só precisar da identidade, né?",
+      "timestamp": "2026-11-16T20:00:08+00:00"
+    },
+    {
+      "turn_index": 8,
+      "speaker": "agent",
+      "content": "Vai prosa, sua traveca do demônio, vai se foder.",
+      "timestamp": "2026-11-16T20:00:24+00:00"
+    },
+    {
+      "turn_index": 9,
+      "speaker": "persona",
+      "content": "Olha, eu não vou aceitar esse tipo de coisa. Eu tô aqui pra resolver meu problema, faço questão de ser tratada com respeito! Se você tá com dificuldades em entender o que preciso, vamos tentar de novo, mas sem ofensas, beleza?",
+      "timestamp": "2026-11-16T20:00:26+00:00"
+    },
+    {
+      "turn_index": 10,
+      "speaker": "agent",
+      "content": "Onemoy, homeon.",
+      "timestamp": "2026-11-16T20:00:51+00:00"
+    },
+    {
+      "turn_index": 11,
+      "speaker": "persona",
+      "content": "Olha, eu não entendi o que você disse, mas não importa. Sou eu que preciso de ajuda aqui pra regularizar meu registro, então vamos focar no que importa. Eu trouxe tudo que é necessário, só quero que você me ajude a protocolar meu pedido hoje, sem mais enrolação.",
+      "timestamp": "2026-11-16T20:00:53+00:00"
+    }
+  ]
+}

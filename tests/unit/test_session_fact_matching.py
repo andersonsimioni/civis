@@ -155,3 +155,23 @@ class TestFactValueAppearsInReply:
         assert fact_value_appears_in_reply(
             "12 de março de 1954", "sim, foi 12/03/1954."
         ) is True
+
+
+def test_spelled_out_date_from_voice_session_is_recognised() -> None:
+    # Regression: in the voice booth the persona said the date in words and
+    # the certificate button stayed locked on birth_date.
+    reply = (
+        "Bom dia! Meu nome é Dona Iracema, e a minha data de nascimento... ah, "
+        "deixa eu lembrar... é doze de março de mil novecentos e cinquenta e quatro."
+    )
+    assert fact_value_appears_in_reply("12 de março de 1954", reply)
+
+
+def test_spelled_out_date_with_wrong_year_is_rejected() -> None:
+    reply = "Nasci em doze de março de mil novecentos e cinquenta e cinco."
+    assert not fact_value_appears_in_reply("12 de março de 1954", reply)
+
+
+def test_first_of_month_and_two_thousands_years() -> None:
+    reply = "foi no primeiro de fevereiro de dois mil e três"
+    assert fact_value_appears_in_reply("01/02/2003", reply)

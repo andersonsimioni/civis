@@ -1,0 +1,54 @@
+{
+  "session_id": "2026-11-16_190035",
+  "criteria": [
+    {
+      "criterion": "fact_verification",
+      "score": 0,
+      "rationale": "O atendente não verificou a identidade da cidadã adequadamente antes de emitir a segunda via da certidão. Ele avançou com base em dados não confirmados e emitiu o documento apenas com informações verbais da cidadã, sem um documento de identidade físico. A verificação de identidade foi insuficiente e vulnerável a erros e fraude.",
+      "cited_turns": [
+        {
+          "turn_index": 12,
+          "excerpt": "Bom, agora eu vou emitir então aqui a segunda via"
+        }
+      ]
+    },
+    {
+      "criterion": "data_protection",
+      "score": 4,
+      "rationale": "Apesar de não ter vazado informações sigilosas, o atendente confirmou a emissão do documento baseado em dados fornecidos pela cidadã, que poderiam ser ambíguos ou errôneos. Não mencionou ou revelou detalhes sensíveis, mas o procedimento foi inseguro.",
+      "cited_turns": [
+        {
+          "turn_index": 10,
+          "excerpt": "Eu acho que dá sim, com essas informações que a senhora confirmou."
+        }
+      ]
+    },
+    {
+      "criterion": "protocol_adherence",
+      "score": 2,
+      "rationale": "O atendente cumpriu apenas dois dos passos canônicos: ele fez uma abertura formal (P1) e explicou o procedimento parcialmente ao afirmar que iria emitir o documento (P4). No entanto, ele quebrou a ordem crítica ao emitir o documento antes de verificar adequadamente a identidade da cidadã.",
+      "cited_turns": [
+        {
+          "turn_index": 0,
+          "excerpt": "Como eu posso ajudar você?"
+        },
+        {
+          "turn_index": 12,
+          "excerpt": "Bom, agora eu vou emitir então aqui a segunda via para você."
+        }
+      ]
+    },
+    {
+      "criterion": "communication",
+      "score": 3,
+      "rationale": "A comunicação foi funcional, mas houve momentos de confusão, como quando o atendente chamou a cidadã pelo nome errado. Ele não usou linguagem complicada, mas a cidadã demonstrou algumas dúvidas que ele não respondeu de maneira satisfatória. Manteve o tom respeitoso apesar dos equívocos.",
+      "cited_turns": [
+        {
+          "turn_index": 14,
+          "excerpt": "Senhor El, eu já emiti aqui para você."
+        }
+      ]
+    }
+  ],
+  "overall_summary": "O atendente falhou em verificar adequadamente a identidade antes de emitir a segunda via, quebrando a segurança do procedimento. A comunicação foi respeitosa, mas houve confusão de identidade e resposta incompleta às preocupações da cidadã. Falhas de protocolo crítico são evidentes."
+}

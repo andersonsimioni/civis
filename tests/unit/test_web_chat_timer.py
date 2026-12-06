@@ -33,7 +33,7 @@ from civis.session.storage import load_transcript
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 _APP_PATH = _REPO_ROOT / "src" / "civis" / "web" / "app.py"
-_PAGES_DIR = _REPO_ROOT / "src" / "civis" / "web" / "pages"
+_PAGES_DIR = _REPO_ROOT / "src" / "civis" / "web" / "views"
 
 # Any scenario would work for the timer — the SLA defaults are always
 # present. We pick the confused-citizen one to keep the assertions

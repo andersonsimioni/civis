@@ -29,6 +29,14 @@ persona:
     Obter uma segunda via da certidão de nascimento para regularizar sua aposentadoria.
   initial_emotion: "anxious"
   facts:
+    - key: "full_name"
+      value: "Iracema Silva de Souza"
+      is_secret: false
+      retrieval_keywords:
+        - "nome completo"
+        - "seu nome"
+        - "como a senhora se chama"
+        - "identificação"
     - key: "birth_date"
       value: "12 de março de 1954"
       is_secret: false

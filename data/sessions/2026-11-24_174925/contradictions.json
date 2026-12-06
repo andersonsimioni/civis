@@ -1,0 +1,11 @@
+{
+  "contradictions": [
+    {
+      "turn_index": 7,
+      "fact_key": "birth_date",
+      "prior_value": "Ah, tá, a minha data de nascimento é 05 de outubro de 1985. Mas, vamos com pressa, que preciso desse RG logo!",
+      "new_value": "Tchê, mas eu não tenho mais nada comigo! O RG era o meu único documento. Não tem como agilizar isso de outra forma? Eu preciso sair daqui com o RG, e é pra já!"
+    }
+  ],
+  "total_turns": 14
+}

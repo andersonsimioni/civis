@@ -29,7 +29,7 @@ from civis.llm.provider import LLMMessage, LLMProvider, LLMResponse
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 _APP_PATH = _REPO_ROOT / "src" / "civis" / "web" / "app.py"
-_PAGES_DIR = _REPO_ROOT / "src" / "civis" / "web" / "pages"
+_PAGES_DIR = _REPO_ROOT / "src" / "civis" / "web" / "views"
 
 
 class _FakeProvider(LLMProvider):
@@ -189,7 +189,7 @@ def test_execute_action_blocked_when_requires_not_met_does_nothing(
     action = scenario.available_actions.by_id("issue_certificate_copy")
     assert action is not None
 
-    from civis.web.pages import new_session as ns_module
+    from civis.web.views import new_session as ns_module
 
     orch = at.session_state["civis.chat.orchestrator"]
     # _execute_action calls st.rerun() at the end, which raises inside

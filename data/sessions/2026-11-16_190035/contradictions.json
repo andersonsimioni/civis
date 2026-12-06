@@ -1,0 +1,11 @@
+{
+  "contradictions": [
+    {
+      "turn_index": 9,
+      "fact_key": "birth_date",
+      "prior_value": "Ai, gente, eu não trouxe a identidade, sabe? Eu... eu não sabia que precisava. Tem como fazer sem ela?",
+      "new_value": "Ah, a minha data de nascimento… deixa eu ver se eu lembro. Eu acho que é... 8 de setembro de 1957. Mas, olha, será que mesmo assim dá pra fazer sem a identidade?"
+    }
+  ],
+  "total_turns": 19
+}

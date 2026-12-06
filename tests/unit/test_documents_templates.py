@@ -132,3 +132,36 @@ def test_document_is_ascii_boxed_monospace() -> None:
     assert rows[-1].startswith("╚") and rows[-1].endswith("╝")
     # No ASCII fallback glyphs snuck in for the frame.
     assert "+" not in rows[0] and "-" not in rows[0]
+
+
+def test_certificate_name_drops_courtesy_title() -> None:
+    from civis.documents.templates import render_birth_certificate
+
+    doc = render_birth_certificate({"name": "Dona Iracema do Nascimento"}, "s")
+    assert ("Nome", "Iracema do Nascimento") in doc.fields
+    assert "Dona" not in doc.body
+
+
+def test_full_name_fact_wins_over_display_name() -> None:
+    from civis.documents.templates import render_rg_second_copy
+
+    doc = render_rg_second_copy({"name": "Seu Roberto", "full_name": "Roberto Almeida Souza"}, "s")
+    assert ("Nome", "Roberto Almeida Souza") in doc.fields
+
+
+def test_certificate_prints_the_civil_name_not_the_honorific() -> None:
+    # Regression: "Dona Iracema" had no surname, so the persona borrowed her
+    # mother's full name when asked and the certificate printed just "Iracema".
+    from pathlib import Path
+
+    from civis.session.scenario import load_scenario_from_path, resolve_scenario_path
+
+    scenario, _raw = load_scenario_from_path(resolve_scenario_path(
+        "certificate_duplicate_confused_v1", scenarios_dir=Path("data/scenarios")
+    ))
+    action = next(a for a in scenario.available_actions.actions if a.emits_document)
+    facts = {"name": scenario.persona.name}
+    facts.update({f.key: f.value for f in scenario.persona.facts if not f.is_secret})
+    rendered = render_document(action.emits_document, facts, "s1")
+    assert "Iracema Silva de Souza" in rendered.body
+    assert "Dona Iracema" not in rendered.body

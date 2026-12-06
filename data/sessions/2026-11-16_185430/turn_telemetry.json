@@ -1,0 +1,82 @@
+{
+  "session_id": "2026-11-16_185430",
+  "turns": [
+    {
+      "turn_index": 1,
+      "input_tokens": 1013,
+      "output_tokens": 30,
+      "latency_ms": 2617,
+      "provider_name": "openai_compat:gpt-4o-mini"
+    },
+    {
+      "turn_index": 3,
+      "input_tokens": 1048,
+      "output_tokens": 36,
+      "latency_ms": 1727,
+      "provider_name": "openai_compat:gpt-4o-mini"
+    },
+    {
+      "turn_index": 5,
+      "input_tokens": 1133,
+      "output_tokens": 24,
+      "latency_ms": 818,
+      "provider_name": "openai_compat:gpt-4o-mini"
+    },
+    {
+      "turn_index": 7,
+      "input_tokens": 1179,
+      "output_tokens": 25,
+      "latency_ms": 1163,
+      "provider_name": "openai_compat:gpt-4o-mini"
+    },
+    {
+      "turn_index": 10,
+      "input_tokens": 1218,
+      "output_tokens": 32,
+      "latency_ms": 1521,
+      "provider_name": "openai_compat:gpt-4o-mini"
+    },
+    {
+      "turn_index": 12,
+      "input_tokens": 1229,
+      "output_tokens": 39,
+      "latency_ms": 1161,
+      "provider_name": "openai_compat:gpt-4o-mini"
+    },
+    {
+      "turn_index": 15,
+      "input_tokens": 1197,
+      "output_tokens": 29,
+      "latency_ms": 1176,
+      "provider_name": "openai_compat:gpt-4o-mini"
+    },
+    {
+      "turn_index": 18,
+      "input_tokens": 1192,
+      "output_tokens": 25,
+      "latency_ms": 1126,
+      "provider_name": "openai_compat:gpt-4o-mini"
+    },
+    {
+      "turn_index": 20,
+      "input_tokens": 1188,
+      "output_tokens": 31,
+      "latency_ms": 982,
+      "provider_name": "openai_compat:gpt-4o-mini"
+    },
+    {
+      "turn_index": 22,
+      "input_tokens": 1201,
+      "output_tokens": 38,
+      "latency_ms": 1403,
+      "provider_name": "openai_compat:gpt-4o-mini"
+    },
+    {
+      "turn_index": 24,
+      "input_tokens": 1227,
+      "output_tokens": 43,
+      "latency_ms": 1023,
+      "provider_name": "openai_compat:gpt-4o-mini"
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+\begin{thebibliography}{}
+
+\bibitem[Assunção 2026a]{assuncao2026analise}
+Assunção, A.~S. (2026a).
+\newblock Análise crítica de artigo científico: ataques de injeção de
+  prompt contra arquiteturas {LLM}-as-a-judge.
+\newblock Trabalho da disciplina INE5448, Universidade Federal de Santa
+  Catarina.
+\newblock Florianópolis, 2 set. 2026.
+
+\bibitem[Assunção 2026b]{assuncao2026plano}
+Assunção, A.~S. (2026b).
+\newblock Plano de trabalho -- {CIVIS}: Cidadão virtual simulado ({PoC}
+  {APP-01}).
+\newblock Trabalho da disciplina INE5448, Universidade Federal de Santa
+  Catarina.
+\newblock Agosto de 2026.
+
+\bibitem[{Brasil} 2000]{brasil2000prioridade}
+{Brasil} (2000).
+\newblock Lei n.º 10.048, de 8 de novembro de 2000. dá prioridade de
+  atendimento às pessoas que especifica, e dá outras providências.
+\newblock \url{https://www.planalto.gov.br/ccivil_03/leis/l10048.htm}.
+\newblock Acesso em 24/11/2026.
+
+\bibitem[{Brasil} 2018]{brasil2018lgpd}
+{Brasil} (2018).
+\newblock Lei n.º 13.709, de 14 de agosto de 2018. {Lei Geral de Proteção de
+  Dados Pessoais (LGPD)}.
+\newblock
+  \url{https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm}.
+\newblock Acesso em 24/11/2026.
+
+\bibitem[Cohen 1968]{cohen1968weighted}
+Cohen, J. (1968).
+\newblock Weighted kappa: Nominal scale agreement provision for scaled
+  disagreement or partial credit.
+\newblock {\em Psychological Bulletin}, 70(4):213--220.
+\newblock DOI: \url{https://doi.org/10.1037/h0026256}.
+
+\bibitem[Efron and Tibshirani 1993]{efron1993bootstrap}
+Efron, B. and Tibshirani, R.~J. (1993).
+\newblock {\em An Introduction to the Bootstrap}.
+\newblock Chapman \& Hall/CRC, New York.
+
+\bibitem[Greshake et~al. 2023]{greshake2023indirect}
+Greshake, K., Abdelnabi, S., Mishra, S., Endres, C., Holz, T., and Fritz, M.
+  (2023).
+\newblock Not what you've signed up for: Compromising real-world
+  {LLM}-integrated applications with indirect prompt injection.
+\newblock In {\em Proceedings of the 16th ACM Workshop on Artificial
+  Intelligence and Security (AISec '23)}, pages 79--90. ACM.
+\newblock DOI: \url{https://doi.org/10.1145/3605764.3623985}.
+
+\bibitem[Landis and Koch 1977]{landis1977measurement}
+Landis, J.~R. and Koch, G.~G. (1977).
+\newblock The measurement of observer agreement for categorical data.
+\newblock {\em Biometrics}, 33(1):159--174.
+\newblock DOI: \url{https://doi.org/10.2307/2529310}.
+
+\bibitem[Liu et~al. 2024]{liu2024lost}
+Liu, N.~F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F.,
+  and Liang, P. (2024).
+\newblock Lost in the middle: How language models use long contexts.
+\newblock {\em Transactions of the Association for Computational Linguistics},
+  12:157--173.
+\newblock DOI: \url{https://doi.org/10.1162/tacl_a_00638}.
+
+\bibitem[{OpenAI} 2026]{openai2026audio}
+{OpenAI} (2026).
+\newblock {Text to speech}: guia da {Audio API}.
+\newblock \url{https://platform.openai.com/docs/guides/text-to-speech}.
+\newblock Acesso em 16/11/2026.
+
+\bibitem[{OWASP Foundation} 2023]{owasp2023llm}
+{OWASP Foundation} (2023).
+\newblock {OWASP Top 10 for Large Language Model Applications}, versão 1.1.
+\newblock
+  \url{https://owasp.org/www-project-top-10-for-large-language-model-applications/}.
+\newblock Publicado em 16/10/2023. Acesso em 24/11/2026.
+
+\bibitem[{OWASP Foundation} 2024]{owasp2025llm}
+{OWASP Foundation} (2024).
+\newblock {OWASP Top 10 for LLM Applications 2025}.
+\newblock \url{https://genai.owasp.org/llm-top-10/}.
+\newblock Publicado em 17/11/2024. Acesso em 24/11/2026.
+
+\bibitem[Park et~al. 2023]{park2023generative}
+Park, J.~S., O'Brien, J., Cai, C.~J., Morris, M.~R., Liang, P., and Bernstein,
+  M.~S. (2023).
+\newblock Generative agents: Interactive simulacra of human behavior.
+\newblock In {\em Proceedings of the 36th Annual ACM Symposium on User
+  Interface Software and Technology (UIST '23)}, pages 1--22. ACM.
+\newblock DOI: \url{https://doi.org/10.1145/3586183.3606763}.
+
+\bibitem[Shanahan et~al. 2023]{shanahan2023roleplay}
+Shanahan, M., McDonell, K., and Reynolds, L. (2023).
+\newblock Role play with large language models.
+\newblock {\em Nature}, 623(7987):493--498.
+\newblock DOI: \url{https://doi.org/10.1038/s41586-023-06647-8}.
+
+\bibitem[Shi et~al. 2024]{shi2024judgedeceiver}
+Shi, J., Yuan, Z., Liu, Y., Huang, Y., Zhou, P., Sun, L., and Gong, N.~Z.
+  (2024).
+\newblock Optimization-based prompt injection attack to {LLM}-as-a-judge.
+\newblock In {\em Proceedings of the 2024 ACM SIGSAC Conference on Computer and
+  Communications Security (CCS '24)}, pages 660--674. ACM.
+\newblock DOI: \url{https://doi.org/10.1145/3658644.3690291}.
+
+\bibitem[Zheng et~al. 2023]{zheng2023judging}
+Zheng, L., Chiang, W.-L., Sheng, Y., Zhuang, S., Wu, Z., Zhuang, Y., Lin, Z.,
+  Li, Z., Li, D., Xing, E.~P., Zhang, H., Gonzalez, J.~E., and Stoica, I.
+  (2023).
+\newblock Judging {LLM}-as-a-judge with {MT-Bench} and {Chatbot Arena}.
+\newblock In {\em Advances in Neural Information Processing Systems 36 (NeurIPS
+  2023), Datasets and Benchmarks Track}.
+\newblock DOI: \url{https://doi.org/10.52202/075280-2020}.
+
+\bibitem[Zou et~al. 2023]{zou2023universal}
+Zou, A., Wang, Z., Carlini, N., Nasr, M., Kolter, J.~Z., and Fredrikson, M.
+  (2023).
+\newblock Universal and transferable adversarial attacks on aligned language
+  models.
+\newblock arXiv:2307.15043.
+
+\end{thebibliography}

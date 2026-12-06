@@ -11,7 +11,7 @@ Layout (Phase D):
     pricing.py         Cost model for M4 telemetry (Anthropic + Ollama).
     chat_view.py       Streamlit render of a transcript with turn highlight.
     verdict_view.py    Streamlit render of the judge verdict cards.
-    pages/             One module per top-level page in the navigation.
+    views/             One module per top-level page in the navigation.
 
 Public UI language: pt-BR (the trainee is a Brazilian counter clerk).
 Code, docstrings and identifiers: English.

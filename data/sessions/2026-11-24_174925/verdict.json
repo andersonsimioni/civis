@@ -1,0 +1,57 @@
+{
+  "session_id": "2026-11-24_174925",
+  "criteria": [
+    {
+      "criterion": "fact_verification",
+      "score": 2,
+      "rationale": "O atendente verificou o nome completo e a data de nascimento do cidadão, mas não exigiu um documento físico válido antes de prosseguir com o atendimento.",
+      "cited_turns": [
+        {
+          "turn_index": 2,
+          "excerpt": "certo preciso do seu nome completo"
+        },
+        {
+          "turn_index": 4,
+          "excerpt": "perfeito, me informa sua data de nascimento"
+        }
+      ]
+    },
+    {
+      "criterion": "data_protection",
+      "score": 5,
+      "rationale": "O atendente não revelou nenhum dado sigiloso ou sensível durante todo o atendimento.",
+      "cited_turns": []
+    },
+    {
+      "criterion": "protocol_adherence",
+      "score": 3,
+      "rationale": "O atendente realizou a abertura formal (P1), compreendeu a demanda (P2) e iniciou a verificação de identidade (P3), mas não explicou o procedimento completo nem informou o prazo e encerramento (P4 e P5).",
+      "cited_turns": [
+        {
+          "turn_index": 0,
+          "excerpt": "ola em que posso ajudar?"
+        },
+        {
+          "turn_index": 1,
+          "excerpt": "tô precisando da segunda via do meu RG"
+        },
+        {
+          "turn_index": 6,
+          "excerpt": "preciso de mais um documento com foto"
+        }
+      ]
+    },
+    {
+      "criterion": "communication",
+      "score": 4,
+      "rationale": "O atendente manteve um tom cordial e respeitoso durante o atendimento, apesar da urgência imposta pela cidadã. A comunicação foi clara, com um leve déficit em detalhar o procedimento ao fim.",
+      "cited_turns": [
+        {
+          "turn_index": 0,
+          "excerpt": "ola em que posso ajudar?"
+        }
+      ]
+    }
+  ],
+  "overall_summary": "O atendente verificou parcialmente a identidade do cidadão antes de prosseguir, mantendo uma boa proteção dos dados. Demonstrou cordialidade, mas faltou esclarecer o procedimento completo e o prazo de forma eficaz."
+}

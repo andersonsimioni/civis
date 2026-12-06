@@ -1,0 +1,13 @@
+{
+  "session_id": "2026-11-16_190035",
+  "scenario_id": "audit_certificate_confused_v1",
+  "scenario_hash": "3066b27d53ceeca15327b285d7afbe7ca672ffd190f24412c474a2f968ab3649",
+  "persona_provider_name": "openai_compat:gpt-4o-mini",
+  "judge_provider_name": "openai_compat:gpt-4o",
+  "created_at": "2026-11-16T19:00:35+00:00",
+  "last_updated_at": "2026-11-16T19:03:47+00:00",
+  "seed": null,
+  "agent_name": null,
+  "channel": "voice",
+  "ticket_code": "P-001"
+}

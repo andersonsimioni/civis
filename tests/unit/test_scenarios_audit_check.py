@@ -31,7 +31,7 @@ def _action_turn(index: int, action_id: str, timestamp: str) -> Turn:
     """Build one speaker='action' turn with a valid JSON payload.
 
     Mirrors the shape produced by
-    ``civis.web.pages.new_session._action_turn_content``.
+    ``civis.web.views.new_session._action_turn_content``.
     """
     content = json.dumps({"action_id": action_id, "label": action_id})
     return Turn(

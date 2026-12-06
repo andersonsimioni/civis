@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 72" width="300" height="72">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ecd28a"/><stop offset="1" stop-color="#b8902e"/>
+    </linearGradient>
+  </defs>
+  <circle cx="36" cy="36" r="31" fill="none" stroke="url(#g)" stroke-width="2.4"/>
+  <circle cx="36" cy="36" r="26" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 3"/>
+  <g fill="#ffffff">
+    <path d="M21 31 L36 21 L51 31 Z"/>
+    <rect x="22" y="32.5" width="28" height="2.4"/>
+    <rect x="24.5" y="36.5" width="3" height="13"/><rect x="30.5" y="36.5" width="3" height="13"/>
+    <rect x="38.5" y="36.5" width="3" height="13"/><rect x="44.5" y="36.5" width="3" height="13"/>
+    <rect x="21" y="51" width="30" height="3"/>
+  </g>
+  <circle cx="36" cy="27.5" r="2.2" fill="url(#g)"/>
+  <text x="82" y="44" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="600" letter-spacing="7" fill="#ffffff">CIVIS</text>
+  <text x="84" y="62" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" letter-spacing="3.2" fill="#d9b65a">CIDADÃO VIRTUAL SIMULADO</text>
+</svg>

@@ -18,7 +18,7 @@ Layout:
 Design notes:
     - Every widget is native Streamlit — no Altair / Plotly / matplotlib
       and no pandas either (charts consume plain ``dict[str, list]``,
-      matching what :mod:`civis.web.pages.metrics` already does).
+      matching what :mod:`civis.web.views.metrics` already does).
     - Empty state (no sessions) shows a friendly copy instead of a
       barrage of zero cards.
     - Clicking a session in the ranking tables reuses the same state
@@ -28,20 +28,28 @@ Design notes:
 
 from __future__ import annotations
 
+from html import escape
+
+import altair as alt
 import streamlit as st
 
+from civis.web.charts import style_chart
 from civis.web.formatting import (
     criterion_label,
-    format_score_average,
     format_session_datetime,
     scenario_label,
 )
+from civis.web.markup import one_line
 from civis.web.state import SELECTED_SESSION_KEY, get_sessions_dir
 from civis.web.supervisor import (
     SessionRanking,
     SupervisorMetrics,
     compute_supervisor_metrics,
 )
+from civis.web.theme import ACCENT_COLOR, PRIMARY_COLOR, score_color
+
+# Rubric scale upper bound (data/rubrics/counter_v1.yaml scores 0-5).
+RUBRIC_MAX_SCORE = 5
 
 
 def render() -> None:
@@ -130,18 +138,40 @@ def _format_mean_score(value: float | None) -> str:
 
 def _render_criterion_chart(metrics: SupervisorMetrics) -> None:
     """
-    Native Streamlit bar chart of the mean score per rubric criterion.
-
-    ``st.bar_chart`` accepts a plain dict-of-lists where the values are
-    the bar heights and the keys become the legend labels. Order comes
-    from ``score_distribution``, which is already stable.
+    Horizontal bars, one per rubric criterion, on the fixed 0-5 rubric
+    scale and coloured by the same ramp as the verdict badges, so a glance
+    says which competence is weakest across the team.
     """
     st.subheader("Nota média por critério")
-    chart_data: dict[str, list[float]] = {
-        criterion_label(key): [round(value, 2)]
+    rows = [
+        {
+            "Critério": criterion_label(key),
+            "Nota média": round(value, 2),
+            "cor": score_color(round(value)),
+        }
         for key, value in metrics.score_distribution.items()
-    }
-    st.bar_chart(chart_data, height=260, use_container_width=True)
+    ]
+    bars = (
+        alt.Chart(alt.Data(values=rows))
+        .mark_bar(cornerRadiusEnd=6, height=26)
+        .encode(
+            x=alt.X(
+                "Nota média:Q",
+                scale=alt.Scale(domain=[0, RUBRIC_MAX_SCORE]),
+                axis=alt.Axis(tickCount=RUBRIC_MAX_SCORE, grid=True, title=None),
+            ),
+            y=alt.Y("Critério:N", sort="-x", axis=alt.Axis(title=None, labelLimit=220)),
+            color=alt.Color("cor:N", scale=None, legend=None),
+            tooltip=["Critério:N", "Nota média:Q"],
+        )
+    )
+    labels = bars.mark_text(align="left", dx=6, fontWeight="bold", color="#11264a").encode(
+        text=alt.Text("Nota média:Q", format=".2f")
+    )
+    st.altair_chart(
+        style_chart(bars + labels, height=40 * max(len(rows), 1) + 30),
+        use_container_width=True,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -150,28 +180,35 @@ def _render_criterion_chart(metrics: SupervisorMetrics) -> None:
 
 
 def _render_sessions_over_time(metrics: SupervisorMetrics) -> None:
-    """
-    Line chart of sessions created per day. If every session lives on
-    the same day the chart still renders — a single point at the top
-    of the range reads as 'all activity happened today'.
-
-    We pass a dict-of-lists to keep the page free of pandas: the key
-    'Sessões' becomes the series label and Streamlit uses the list
-    index as the x axis. That's a slight cosmetic hit vs. real dates,
-    but it stays consistent with the rest of the app.
-    """
+    """Sessions created per day, on a real date axis (area + line + points)."""
     st.subheader("Sessões ao longo do tempo")
     if not metrics.sessions_over_time:
         st.caption("Sem dados temporais registrados.")
         return
-    labels = [day.isoformat() for day, _ in metrics.sessions_over_time]
-    counts = [count for _, count in metrics.sessions_over_time]
-    chart_data = {"Sessões": counts}
-    st.line_chart(chart_data, height=260, use_container_width=True)
-    # Caption shows the first / last date so the x-axis-as-index does
-    # not leave the viewer guessing.
-    if labels:
-        st.caption(f"Período: {labels[0]} → {labels[-1]}")
+    rows = [
+        {"Dia": day.isoformat(), "Sessões": count}
+        for day, count in metrics.sessions_over_time
+    ]
+    base = alt.Chart(alt.Data(values=rows)).encode(
+        x=alt.X("Dia:T", axis=alt.Axis(title=None, format="%d/%m", labelAngle=0)),
+        y=alt.Y("Sessões:Q", axis=alt.Axis(title=None, tickMinStep=1)),
+        tooltip=[alt.Tooltip("Dia:T", format="%d/%m/%Y"), "Sessões:Q"],
+    )
+    area = base.mark_area(
+        interpolate="monotone",
+        color=alt.Gradient(
+            gradient="linear",
+            stops=[
+                alt.GradientStop(color="rgba(27,58,107,0.28)", offset=0),
+                alt.GradientStop(color="rgba(27,58,107,0.02)", offset=1),
+            ],
+            x1=1, x2=1, y1=0, y2=1,
+        ),
+    )
+    line = base.mark_line(interpolate="monotone", color=PRIMARY_COLOR, strokeWidth=2.5)
+    points = base.mark_circle(size=60, color=ACCENT_COLOR)
+    st.altair_chart(style_chart(area + line + points, height=240), use_container_width=True)
+    st.caption(f"Período: {rows[0]['Dia']} → {rows[-1]['Dia']}")
 
 
 # ---------------------------------------------------------------------------
@@ -215,13 +252,25 @@ def _render_ranking_rows(
         st.caption(empty_message)
         return
     for row in rows:
-        cols = st.columns([2.2, 1.5, 1.2, 0.9, 1.4, 1.0])
-        cols[0].markdown(f"`{row.session_id}`")
-        cols[1].write(scenario_label(row.scenario_id))
-        cols[2].write(row.agent_name)
-        cols[3].write(format_score_average([round(row.average_score * 2)]))
-        cols[4].write(format_session_datetime(row.created_at))
-        if cols[5].button(
+        score_out_of_five = round(row.average_score, 1)
+        info_col, button_col = st.columns([5, 1], vertical_alignment="center")
+        info_col.markdown(
+            one_line(f"""
+            <div class="civis-rank-row">
+              <span class="civis-score-badge"
+                    style="background:{score_color(round(row.average_score))}">
+                {score_out_of_five:.1f}</span>
+              <div>
+                <div class="civis-rank-title">{escape(scenario_label(row.scenario_id))}</div>
+                <div class="civis-rank-meta">{escape(row.agent_name)} ·
+                  {escape(format_session_datetime(row.created_at))} ·
+                  <code>{escape(row.session_id)}</code></div>
+              </div>
+            </div>
+            """),
+            unsafe_allow_html=True,
+        )
+        if button_col.button(
             "Abrir",
             key=f"supervisor_{key_prefix}_open_{row.session_id}",
             use_container_width=True,
@@ -229,7 +278,7 @@ def _render_ranking_rows(
             # Reuse the same key that the past-sessions page reads so
             # the drill-down opens on the referenced session.
             st.session_state[SELECTED_SESSION_KEY] = row.session_id
-            st.switch_page("pages/past_sessions.py")
+            st.switch_page("views/past_sessions.py")
 
 
 render()

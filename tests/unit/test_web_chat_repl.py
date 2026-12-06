@@ -31,7 +31,7 @@ from civis.web.data_access import load_turn_telemetry
 # main script lives outside the current working directory.
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 _APP_PATH = _REPO_ROOT / "src" / "civis" / "web" / "app.py"
-_PAGES_DIR = _REPO_ROOT / "src" / "civis" / "web" / "pages"
+_PAGES_DIR = _REPO_ROOT / "src" / "civis" / "web" / "views"
 
 # The three shipped scenarios the landing exposes.
 _SHIPPING_SCENARIO_IDS = (

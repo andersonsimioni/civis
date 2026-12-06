@@ -62,6 +62,42 @@ class RenderedDocument(BaseModel):
     id: str = Field(description="FIC- document number, unique per call.")
     title: str = Field(description="Short pt-BR title (used in the chat card).")
     body: str = Field(description="Full ASCII-boxed body (monospace).")
+    # Structured copy of the same content so the web UI can draw a
+    # designed certificate instead of the ASCII block. The ASCII body
+    # stays the canonical archive format (persisted .md, tests, replay).
+    kind: str = Field(default="", description="Template id, e.g. 'birth_certificate'.")
+    heading: str = Field(default="", description="Large title printed on the paper.")
+    issuer_lines: list[str] = Field(
+        default_factory=list,
+        description="Issuing authority header lines, top to bottom.",
+    )
+    fields: list[tuple[str, str]] = Field(
+        default_factory=list,
+        description="(label, value) pairs printed in the record section.",
+    )
+    attestation: str = Field(default="", description="Formal attestation sentence.")
+    issued_at: str = Field(default="", description="Issue date, dd/mm/yyyy.")
+    session_id: str = Field(default="", description="Training session that issued it.")
+    signed_by: str = Field(default="", description="Fictional clerk signature line.")
+
+
+# Courtesy titles people use at the counter but that never go on a document.
+_HONORIFICS = frozenset({"dona", "dom", "seu", "sr", "sra", "senhor", "senhora", "srta"})
+
+
+def _civil_name(persona_facts: dict[str, str]) -> str:
+    """
+    Name as printed on a civil document: the full_name fact when the scenario
+    has one, else the persona's display name without courtesy titles.
+    "Dona Iracema do Nascimento" -> "Iracema do Nascimento".
+    """
+    full_name = persona_facts.get("full_name")
+    if full_name:
+        return full_name
+    words = (persona_facts.get("name") or "").split()
+    while words and words[0].lower().rstrip(".") in _HONORIFICS:
+        words = words[1:]
+    return " ".join(words) or "não informado"
 
 
 def build_fic_number(
@@ -106,7 +142,7 @@ def render_birth_certificate(
     fic = build_fic_number(now=now, random_suffix=random_suffix)
     issued_at = (now or datetime.now(UTC)).strftime("%d/%m/%Y")
 
-    name = persona_facts.get("name") or persona_facts.get("full_name") or "não informado"
+    name = _civil_name(persona_facts)
     birth_date = persona_facts.get("birth_date", "não informado")
     birth_place = persona_facts.get("birth_place", "não informado")
     mother_name = persona_facts.get("mother_name", "não informado")
@@ -146,6 +182,26 @@ def render_birth_certificate(
         id=fic,
         title="Certidão de nascimento — 2ª via (fictícia)",
         body=body,
+        kind="birth_certificate",
+        heading="CERTIDÃO DE NASCIMENTO",
+        issuer_lines=[
+            "República Federativa do Brasil",
+            "Registro Civil das Pessoas Naturais",
+            _FICTIONAL_OFFICE,
+        ],
+        fields=[
+            ("Nome", name),
+            ("Data de nascimento", birth_date),
+            ("Local de nascimento", birth_place),
+            ("Filiação (mãe)", mother_name),
+        ],
+        attestation=(
+            "Certifico que, em conformidade com o assento lavrado em livro "
+            "deste ofício, constam os dados abaixo."
+        ),
+        issued_at=issued_at,
+        session_id=session_id,
+        signed_by=_FICTIONAL_CLERK,
     )
 
 
@@ -169,7 +225,7 @@ def render_rg_second_copy(
     fic = build_fic_number(now=now, random_suffix=random_suffix)
     issued_at = (now or datetime.now(UTC)).strftime("%d/%m/%Y")
 
-    name = persona_facts.get("full_name") or persona_facts.get("name") or "não informado"
+    name = _civil_name(persona_facts)
     birth_date = persona_facts.get("birth_date", "não informado")
     mother_name = persona_facts.get("mother_name", "não informado")
     prior_rg = persona_facts.get("prior_rg_number", "não informado")
@@ -208,6 +264,24 @@ def render_rg_second_copy(
         id=fic,
         title="RG — 2ª via (fictícia)",
         body=body,
+        kind="rg_second_copy",
+        heading="CARTEIRA DE IDENTIDADE",
+        issuer_lines=[
+            "República Federativa do Brasil",
+            "Secretaria de Segurança Pública (fictícia)",
+            _FICTIONAL_OFFICE,
+        ],
+        fields=[
+            ("Nome", name),
+            ("Data de nascimento", birth_date),
+            ("Filiação (mãe)", mother_name),
+            ("RG anterior", prior_rg),
+            ("Órgão expedidor", issuing_office),
+        ],
+        attestation="Segunda via expedida a pedido do titular, mediante conferência de dados.",
+        issued_at=issued_at,
+        session_id=session_id,
+        signed_by=_FICTIONAL_CLERK,
     )
 
 

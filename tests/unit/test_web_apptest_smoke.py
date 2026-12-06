@@ -27,7 +27,7 @@ from streamlit.testing.v1 import AppTest
 # main script lives outside the current working directory.
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 _APP_PATH = _REPO_ROOT / "src" / "civis" / "web" / "app.py"
-_PAGES_DIR = _REPO_ROOT / "src" / "civis" / "web" / "pages"
+_PAGES_DIR = _REPO_ROOT / "src" / "civis" / "web" / "views"
 
 
 @pytest.fixture()

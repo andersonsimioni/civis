@@ -46,6 +46,17 @@ app.command(
 )(certify_command)
 
 
+@app.command("voice", help="Start the full-duplex voice gateway (http://127.0.0.1:8602).")
+def voice_command(
+    host: str = typer.Option("127.0.0.1", help="Interface to bind; keep it local."),
+    port: int = typer.Option(8602, help="Port the Streamlit app expects (CIVIS_VOICE_URL)."),
+) -> None:
+    """Serve the voice gateway; Ctrl+C stops it."""
+    from civis.voice.gateway import run
+
+    run(host=host, port=port)
+
+
 def main() -> None:
     """Entry point used by `python -m civis`."""
     app()

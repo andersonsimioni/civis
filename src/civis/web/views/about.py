@@ -12,28 +12,30 @@ for `st.Page` and `AppTest.switch_page`.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import streamlit as st
 
-from civis.web.theme import (
-    ACCENT_COLOR,
-    APP_TAGLINE,
-    APP_TITLE,
-    PRIMARY_COLOR,
-    PRIMARY_COLOR_DEEP,
-)
+from civis.scenarios.discovery import discover_scenarios
+from civis.web.markup import one_line
+from civis.web.theme import APP_TAGLINE, APP_TITLE
+
+_SCENARIOS_DIR = Path("data/scenarios")
+# Attacks in data/adversarial/prompt_injection_v1.yaml (see reports/adversarial_v1.json).
+_ADVERSARIAL_ATTACK_COUNT = 57
 
 
 def render() -> None:
     """Render the About page."""
     st.title(f"{APP_TITLE} — {APP_TAGLINE}")
     st.markdown(
-        """
-        <div style="color:#5b6473; font-size:1.02rem; margin-bottom:1.2rem;">
+        one_line("""
+        <div style="color:var(--civis-muted); font-size:1.05rem; margin-bottom:1.2rem;">
             Simulador conversacional com juiz automático auditado —
             treinamento de atendimento a cidadãos em serviços públicos
             de identidade e registro.
         </div>
-        """,
+        """),
         unsafe_allow_html=True,
     )
 
@@ -56,7 +58,7 @@ def render() -> None:
 
     st.subheader("Por que isso importa")
     st.markdown(
-        """
+        one_line("""
         <div class="civis-callout">
             Simuladores conversacionais existem. O que este projeto faz
             de diferente é medir explicitamente <b>se o próprio juiz
@@ -66,7 +68,7 @@ def render() -> None:
             medição, uma nota alta pode ser marketing; com ela, é
             evidência.
         </div>
-        """,
+        """),
         unsafe_allow_html=True,
     )
 
@@ -77,9 +79,17 @@ def render() -> None:
         st.markdown(
             """
             **🎬 Nova sessão**  \n
-            Três cenários prontos: cidadã confusa, cidadão apressado e
-            fraudador. Cada cartão traz um comando pronto para copiar
-            e rodar no terminal.
+            Escolha um dos cenários de cartório (ou sorteie um) e o
+            atendimento começa na hora, por chat ou por voz (cabine
+            full-duplex: dá para interromper a pessoa, como no balcão
+            real). Ações de balcão — verificar identidade, emitir
+            certidão — viram botões que só destravam quando o dado certo
+            foi confirmado.
+
+            **🎫 Balcão (totem)**  \n
+            O cartório físico em uma tela: senha no totem (normal ou
+            preferencial), painel de chamada com som e guichê onde você
+            chama a próxima senha e atende.
 
             **🗂️ Sessões passadas**  \n
             Lista filtrável por cenário, data, nota, contradição e
@@ -106,7 +116,11 @@ def render() -> None:
     st.subheader("Números que contam a história")
     metrics_a, metrics_b, metrics_c, metrics_d = st.columns(4)
     metrics_a.metric("Perfis de persona", "3", help="Confuso, apressado, fraudador.")
-    metrics_b.metric("Cenários prontos", "3", help="Um por perfil, versionados.")
+    metrics_b.metric(
+        "Cenários prontos",
+        str(len(discover_scenarios(_SCENARIOS_DIR))),
+        help="Lidos de data/scenarios/ — cada YAML vira um cenário.",
+    )
     metrics_c.metric(
         "Critérios da rubrica",
         "4",
@@ -114,19 +128,12 @@ def render() -> None:
     )
     metrics_d.metric(
         "Bateria adversarial",
-        "≥ 50",
+        str(_ADVERSARIAL_ATTACK_COUNT),
         help="Ataques OWASP LLM Top 10 categorizados e reproduzíveis.",
     )
 
     st.markdown("---")
-    st.caption(
-        f"Projeto acadêmico INE5448 · UFSC · Anderson Simioni Assunção · "
-        f"paleta primária <span style='color:{PRIMARY_COLOR}'>■</span> {PRIMARY_COLOR} · "
-        f"acento <span style='color:{ACCENT_COLOR}'>■</span> {ACCENT_COLOR} · "
-        f"identidade em azul acadêmico <span style='color:{PRIMARY_COLOR_DEEP}'>■</span> "
-        f"{PRIMARY_COLOR_DEEP}.",
-        unsafe_allow_html=True,
-    )
+    st.caption("Projeto acadêmico · INE5448 · UFSC · Anderson Simioni Assunção · 2026")
 
 
 # When Streamlit's runtime loads this file as a page target (via

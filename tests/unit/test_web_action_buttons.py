@@ -26,7 +26,7 @@ from civis.llm.provider import LLMMessage, LLMProvider, LLMResponse
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 _APP_PATH = _REPO_ROOT / "src" / "civis" / "web" / "app.py"
-_PAGES_DIR = _REPO_ROOT / "src" / "civis" / "web" / "pages"
+_PAGES_DIR = _REPO_ROOT / "src" / "civis" / "web" / "views"
 
 
 class _FakeProvider(LLMProvider):
@@ -190,7 +190,7 @@ expected_agent_actions:
     # via the same code path a bare scenario id would trigger. The
     # `bare_v1` scenario has no shipped card, so simulate the click by
     # invoking the internal starter through session_state.
-    from civis.web.pages import new_session as ns_module
+    from civis.web.views import new_session as ns_module
 
     ns_module._start_session("bare_v1")
     at.run()

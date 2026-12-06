@@ -1,0 +1,69 @@
+/* Fictional certificate styles — used by civis.web.document_view. */
+.civis-paper-wrap { display:flex; justify-content:center; margin: .4rem 0 1rem 0; }
+.civis-paper {
+  position: relative; width: 100%; max-width: 760px; overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255,255,255,.7), rgba(255,255,255,0) 40%),
+    repeating-linear-gradient(0deg, rgba(120,98,50,.025) 0 1px, transparent 1px 3px),
+    #fbf7ec;
+  color: #1f2430; border-radius: 6px; padding: 14px;
+  box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 18px 40px -18px rgba(27,58,107,.45), 0 4px 10px rgba(0,0,0,.06);
+  font-family: "Source Serif 4", "Source Serif Pro", Georgia, serif;
+}
+.civis-paper-frame {
+  position: relative; border-radius: 3px; padding: 26px 34px 22px 34px;
+  border: 1.5px solid #a8801f;
+  background:
+    repeating-radial-gradient(circle at 0 0, rgba(27,58,107,.035) 0 1px, transparent 1px 7px),
+    repeating-radial-gradient(circle at 100% 100%, rgba(168,128,31,.04) 0 1px, transparent 1px 9px);
+  box-shadow: inset 0 0 0 5px #fbf7ec, inset 0 0 0 6px rgba(27,58,107,.55);
+}
+.civis-paper-watermark {
+  position: absolute; inset: -40% -20%; display: flex; flex-direction: column; justify-content: space-around;
+  transform: rotate(-24deg); pointer-events: none; user-select: none;
+  font-family: Inter, "Segoe UI", sans-serif; font-weight: 800; letter-spacing: .32em;
+  font-size: 26px; color: rgba(155,44,44,.075); white-space: nowrap; text-transform: uppercase;
+}
+.civis-paper-head { position: relative; display:flex; align-items:center; gap: 18px;
+  padding-bottom: 14px; border-bottom: 1px solid rgba(168,128,31,.6); }
+.civis-paper-issuer { line-height: 1.35; }
+.civis-paper-issuer div { font-variant: small-caps; letter-spacing: .08em; font-size: 14px; color: #1b3a6b; }
+.civis-paper-issuer div:first-child { font-size: 16px; font-weight: 700; }
+.civis-paper-issuer div:last-child { color: #6b5a2e; font-size: 13px; }
+.civis-paper-no { margin-left:auto; text-align:right; font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 11.5px; color: #6b5a2e; line-height: 1.5; }
+.civis-paper-no b { display:block; color:#1b3a6b; font-size: 12.5px; }
+.civis-paper-title { position: relative; text-align:center; margin: 18px 0 6px 0; }
+.civis-paper-heading { margin:0; padding:0; border:0; font-family: "Fraunces", "Source Serif 4", Georgia, serif;
+  font-weight: 600; font-size: 26px; letter-spacing: .08em; color:#13284a; }
+.civis-paper-title span { display:inline-block; margin-top:4px; font-variant: small-caps; letter-spacing:.3em;
+  font-size: 13px; color:#a8801f; }
+.civis-paper-attest { position: relative; text-align:center; font-style: italic; font-size: 14.5px;
+  color:#3d4352; margin: 10px auto 16px auto; max-width: 560px; }
+.civis-paper-fields { position: relative; display:grid; grid-template-columns: 1fr; gap: 0; }
+.civis-paper-field { display:flex; align-items:baseline; gap: 12px; padding: 9px 2px;
+  border-bottom: 1px dotted rgba(27,58,107,.35); }
+.civis-paper-field dt { flex: 0 0 170px; font-variant: small-caps; letter-spacing:.08em; font-size: 13px; color:#6b5a2e; }
+.civis-paper-field dd { margin:0; font-size: 17px; font-weight: 600; color:#13284a; }
+.civis-paper-foot { position: relative; display:flex; align-items:flex-end; gap: 18px; margin-top: 18px; }
+.civis-paper-verify { display:flex; gap:10px; align-items:flex-end; font-family: Inter, "Segoe UI", sans-serif;
+  font-size: 10.5px; color:#6b5a2e; line-height:1.35; max-width: 200px; }
+.civis-paper-sign { margin-left:auto; text-align:center; min-width: 210px; }
+.civis-paper-sign .sig { font-family: "Pinyon Script", "Segoe Script", cursive; font-size: 30px; color:#1b3a6b;
+  line-height: 1; transform: rotate(-3deg); }
+.civis-paper-sign .line { border-top: 1px solid #1f2430; margin-top: 4px; padding-top: 4px; font-size: 12.5px; }
+.civis-paper-sign .role { font-size: 11px; color:#6b5a2e; font-variant: small-caps; letter-spacing:.08em; }
+.civis-paper-stamp { position:absolute; right: 245px; bottom: -18px; transform: rotate(-14deg); opacity:.95; }
+.civis-paper-disclaimer { position: relative; margin-top: 16px; padding: 7px 10px; text-align:center;
+  font-family: Inter, "Segoe UI", sans-serif; font-size: 11.5px; font-weight: 600; letter-spacing:.04em;
+  color:#7a1f1f; background: rgba(155,44,44,.07); border: 1px dashed rgba(155,44,44,.45); border-radius: 4px; }
+@media (max-width: 640px) {
+  .civis-paper-frame { padding: 18px 16px; }
+  .civis-paper-head { flex-wrap: wrap; }
+  .civis-paper-no { margin-left: 0; text-align:left; }
+  .civis-paper-heading { font-size: 21px; }
+  .civis-paper-field { flex-direction: column; gap: 2px; }
+  .civis-paper-field dt { flex-basis: auto; }
+  .civis-paper-foot { flex-direction: column; align-items: stretch; }
+  .civis-paper-stamp { position: static; align-self: center; margin: 4px 0 -8px 0; }
+}

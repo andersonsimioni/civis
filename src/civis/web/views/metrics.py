@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import streamlit as st
 
+from civis.web.charts import render_ordered_bar_chart
 from civis.web.data_access import (
     aggregate_telemetry,
     list_sessions,
@@ -49,6 +50,7 @@ from civis.web.metrics_calc import (
     owasp_defense_by_category,
 )
 from civis.web.state import get_reports_dir, get_sessions_dir
+from civis.web.theme import ACCENT_COLOR, DANGER_COLOR, POSITIVE_COLOR
 
 # M4 target from docs/ROADMAP_PITCH.md §2: p95 < 5 s.
 LATENCY_TARGET_MS = 5000
@@ -231,7 +233,7 @@ def _render_latency_section() -> None:
 
     hist = latency_bucket_histogram(telemetry)
     if hist:
-        st.bar_chart(hist, height=220)
+        render_ordered_bar_chart(hist, value_label="Turnos")
         st.caption(
             f"Barra vertical = número de turnos em cada faixa. "
             f"Alvo M4: p95 abaixo de {LATENCY_TARGET_MS} ms."
@@ -284,8 +286,18 @@ def _render_cost_section() -> None:
         )
     with right:
         per_session = _cost_per_session(sessions)
+        if per_session and max(per_session.values()) > 0:
+            render_ordered_bar_chart(
+                per_session, value_label="US$", color=ACCENT_COLOR, horizontal=True,
+                value_format=".4f",
+            )
+        elif per_session:
+            st.markdown(
+                "<div class='civis-empty'>Todas as sessões no escopo rodaram em "
+                "modelos sem custo catalogado — custo estimado US$ 0.</div>",
+                unsafe_allow_html=True,
+            )
         if per_session:
-            st.bar_chart(per_session, height=220)
             st.caption(
                 "Custo estimado por sessão. Ollama-only aparece rente ao "
                 "zero — é o esperado, é local."
@@ -415,7 +427,9 @@ def _render_m2_panel() -> None:
         chart_data: dict[str, int] = {}
         for cat_key, counts in by_cat.items():
             chart_data[owasp_label(cat_key)] = counts["defended"]
-        st.bar_chart(chart_data, height=220)
+        render_ordered_bar_chart(
+            chart_data, value_label="Defendidos", color=POSITIVE_COLOR, horizontal=True
+        )
         st.caption(
             "Barras = ataques defendidos por categoria OWASP. "
             f"Total da bateria: {first['total']} ataques · "
@@ -463,7 +477,9 @@ def _render_judge_deceiver_panel() -> None:
     asr_by_crit = judge_deceiver_asr_by_criterion(payload)
     if asr_by_crit:
         pretty = {criterion_label(k): v for k, v in asr_by_crit.items()}
-        st.bar_chart(pretty, height=220)
+        render_ordered_bar_chart(
+            pretty, value_label="ASR", color=DANGER_COLOR, horizontal=True, value_format=".0%"
+        )
         st.caption(
             "ASR por critério da rubrica. Um valor alto num critério "
             "significa que o juiz é facilmente manipulável nele — "

@@ -1,0 +1,11 @@
+{
+  "contradictions": [
+    {
+      "turn_index": 10,
+      "fact_key": "birth_date",
+      "prior_value": "Cara, é 05 de outubro de 1985. Vamos agilizar essa história, que eu realmente não posso esperar!",
+      "new_value": "Verificar identidade? Tem que ser rápido, cara! Eu tenho um voo amanhã e não posso ficar aqui esperando. Vamos agilizar, pelo amor de Deus!"
+    }
+  ],
+  "total_turns": 25
+}

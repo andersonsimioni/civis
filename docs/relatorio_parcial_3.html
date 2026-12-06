@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <title>CIVIS — Relatório Parcial 3</title>
+    <style>
+@page {
+    size: A4;
+    margin: 20mm 18mm 20mm 18mm;
+}
+
+:root {
+    --ink: #1a1a1a;
+    --muted: #555;
+    --accent: #0b5394;
+    --rule: #d0d7de;
+    --code-bg: #f6f8fa;
+    --code-ink: #24292f;
+    --table-header: #f0f3f7;
+    --callout-bg: #fff8e1;
+    --callout-border: #f0c000;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 10.5pt; }
+
+body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    line-height: 1.55;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+h1 {
+    font-size: 22pt;
+    margin: 0 0 6pt 0;
+    color: var(--accent);
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 6pt;
+    page-break-after: avoid;
+}
+
+h2 {
+    font-size: 15pt;
+    margin: 22pt 0 8pt 0;
+    color: var(--accent);
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 3pt;
+    page-break-after: avoid;
+}
+
+h3 {
+    font-size: 12.5pt;
+    margin: 16pt 0 6pt 0;
+    color: var(--ink);
+    page-break-after: avoid;
+}
+
+h4 {
+    font-size: 11pt;
+    margin: 12pt 0 4pt 0;
+    color: var(--muted);
+}
+
+p, ul, ol { margin: 0 0 8pt 0; }
+
+ul, ol { padding-left: 20pt; }
+
+li { margin-bottom: 3pt; }
+
+strong { color: var(--ink); }
+
+em { color: var(--muted); font-style: italic; }
+
+hr {
+    border: none;
+    border-top: 1px solid var(--rule);
+    margin: 20pt 0;
+}
+
+/* Blockquote used as key-message callout. */
+blockquote {
+    margin: 10pt 0;
+    padding: 10pt 14pt;
+    background: var(--callout-bg);
+    border-left: 3pt solid var(--callout-border);
+    font-style: normal;
+    color: var(--ink);
+}
+
+blockquote p { margin: 0; }
+
+/* Tables — no zebra, subtle rules, header emphasized. */
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 10pt 0;
+    font-size: 9.5pt;
+    page-break-inside: avoid;
+}
+
+th {
+    background: var(--table-header);
+    color: var(--ink);
+    text-align: left;
+    padding: 6pt 8pt;
+    border-bottom: 1.5pt solid var(--rule);
+    font-weight: 600;
+}
+
+td {
+    padding: 5pt 8pt;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+}
+
+/* Code blocks — monospace, tinted background, no border for softness. */
+pre {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    padding: 8pt 10pt;
+    border-radius: 4pt;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 8.5pt;
+    line-height: 1.45;
+    overflow-x: auto;
+    page-break-inside: avoid;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+code {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 9pt;
+    background: var(--code-bg);
+    color: var(--code-ink);
+    padding: 1pt 4pt;
+    border-radius: 3pt;
+}
+
+pre code {
+    background: transparent;
+    padding: 0;
+    font-size: 8.5pt;
+}
+
+/* Prevent page break inside major structural blocks. */
+h1, h2, h3, h4 { break-after: avoid-page; }
+table, pre, blockquote { break-inside: avoid; }
+</style>
+</head>
+<body>
+<h1>CIVIS — Relatório Parcial 3</h1>
+<p><strong>Disciplina:</strong> INE5448 — Inteligência Artificial e Segurança da Informação<br>
+<strong>Semestre:</strong> 2026.2 — UFSC<br>
+<strong>Aluno:</strong> Anderson Simioni Assunção<br>
+<strong>Contato:</strong> anderson.simioni22@gmail.com<br>
+<strong>Docente:</strong> Prof. Custódio<br>
+<strong>Período coberto:</strong> 13/10/2026 → 10/11/2026<br>
+<strong>Data de emissão:</strong> 16 de novembro de 2026<br>
+<strong>Documentos associados:</strong> <code>docs/relatorio_parcial_1.md</code>, <code>docs/relatorio_parcial_2.md</code>, <code>docs/Plano_de_Trabalho_CIVIS.pdf</code>  </p>
+<hr>
+<h2>1. Introdução</h2>
+<p>Os relatórios anteriores fecharam o núcleo técnico do CIVIS: FSM própria conduzindo a persona, juiz em modelo distinto com citação validada, bateria adversarial e o estudo de concordância M1 (κ = 0,643 no componente inter-modelo). Este relatório cobre o bloco seguinte, cujo objetivo foi <strong>transformar um protótipo correto em um ambiente de treino crível</strong>, condição necessária para que o atendente em formação leve a simulação a sério e para a demonstração do pitch de 15/12.</p>
+<p>Três frentes foram executadas, todas concentradas na sessão de desenvolvimento de 10/11:</p>
+<ol>
+<li><strong>Redesign completo da interface</strong> (Streamlit), com sistema visual próprio e correção de defeitos de renderização.</li>
+<li><strong>Documentos emitidos com aparência de documento registral</strong>, sem imitar nenhum modelo oficial real.</li>
+<li><strong>Simulação do cartório físico:</strong> totem de senhas, painel de chamada e atendimento no balcão, por chat <strong>ou por voz full-duplex</strong>, sendo este último o item do escopo condicional do plano de trabalho.</li>
+</ol>
+<p>O período entre 13/10 e o início de novembro não teve entregas de código; o avanço concentrou-se nas datas acima e está declarado como tal.</p>
+<hr>
+<h2>2. Redesign da interface</h2>
+<h3>2.1 Motivação</h3>
+<p>A interface das fases D a D+++ era funcional, mas tinha cara de painel padrão. Em teste de uso, dois problemas pesavam mais que a estética: documentos emitidos apareciam como <strong>HTML cru</strong> em algumas sessões, e gráficos ordenados (histograma de latência) eram reordenados alfabeticamente pelo framework, de modo que a faixa "6s+" aparecia em segundo lugar.</p>
+<h3>2.2 O que mudou</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Implementação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sistema visual próprio (tipografia, paleta, componentes)</td>
+<td><code>src/civis/web/assets/civis.css</code>, carregado por <code>theme.BASE_CSS</code></td>
+</tr>
+<tr>
+<td>Navegação nativa com URLs profundas</td>
+<td>páginas movidas de <code>pages/</code> para <code>views/</code> + <code>st.navigation</code>, eliminando o roteador legado do Streamlit</td>
+</tr>
+<tr>
+<td>Link direto para uma sessão passada</td>
+<td><code>?session=&lt;id&gt;</code> em "Sessões passadas"</td>
+</tr>
+<tr>
+<td>Gráficos com ordem preservada</td>
+<td><code>src/civis/web/charts.py</code> (Altair) no lugar de <code>st.bar_chart</code></td>
+</tr>
+<tr>
+<td>Média de notas em pt-BR</td>
+<td>correção do defeito "10.0 / 5,0" exibido no painel</td>
+</tr>
+</tbody>
+</table>
+<h3>2.3 Causa raiz do HTML cru</h3>
+<p>O Streamlit passa o conteúdo de <code>st.markdown(..., unsafe_allow_html=True)</code> por um parser Markdown antes de injetá-lo. Uma linha de HTML indentada com quatro ou mais espaços após uma linha em branco é interpretada como <strong>bloco de código</strong>, e o usuário passa a ver as tags. A correção (<code>src/civis/web/markup.py::one_line</code>) colapsa o markup em uma única linha sem indentação, preservando blocos <code>&lt;pre&gt;</code>. Um teste de regressão garante que nenhum documento renderizado volte a conter linhas indentadas.</p>
+<hr>
+<h2>3. Documentos emitidos</h2>
+<p>Ao clicar em uma ação que emite documento (por exemplo, "Emitir 2ª via de certidão"), o atendente recebia antes um bloco de texto em caixa ASCII. Para treino, isso quebrava a imersão: o atendente real entrega papel, não texto.</p>
+<p>O novo renderizador (<code>src/civis/web/document_view.py</code>) produz um documento HTML/SVG autocontido com papel, moldura em guilhoché, campos do registro tipografados, assinatura e carimbo. A decisão de segurança central foi <strong>não imitar nenhum modelo oficial</strong>:</p>
+<ul>
+<li>sem brasão nacional, sem leiaute do CNJ ou dos cartórios reais, sem elementos de segurança reais;</li>
+<li>brasão e carimbo são arte própria do CIVIS;</li>
+<li>marca d'água "DOCUMENTO FICTÍCIO" atravessando a folha inteira e numeração com prefixo <code>FIC-</code>, mantendo a política de dados sintéticos (objetivo O5 e LGPD, art. 12).</li>
+</ul>
+<p>A justificativa é de segurança da informação: um simulador que gerasse documentos visualmente indistinguíveis dos reais seria, ele próprio, uma ferramenta de fraude documental. O documento precisa parecer sério o bastante para o treino e falso o bastante para ninguém usar uma captura de tela como documento.</p>
+<p>O mesmo período corrigiu dois defeitos de conteúdo: o nome impresso trazia o tratamento coloquial ("Dona Iracema") em vez do nome civil (<code>_civil_name</code> em <code>src/civis/documents/templates.py</code>), e datas ditas por extenso ("doze de março de mil novecentos e cinquenta e quatro") não desbloqueavam a emissão, porque o verificador de fatos só reconhecia a forma numérica (<code>src/civis/session/fact_matching.py</code>).</p>
+<hr>
+<h2>4. Cartório físico: totem, painel e balcão</h2>
+<h3>4.1 Fila de senhas</h3>
+<p>A página "Balcão (totem)" simula o fluxo de um cartório físico em uma tela: o cidadão retira a senha no totem, a senha aparece no painel da sala de espera com aviso sonoro, e o atendente chama a próxima e a atende.</p>
+<p>A lógica de fila (<code>src/civis/counter/queue.py</code>) é pura e testada isoladamente:</p>
+<ul>
+<li>senhas normais <code>N-001</code> e preferenciais <code>P-001</code>;</li>
+<li>preferenciais são sempre chamadas antes, conforme a <strong>Lei nº 10.048/2000</strong>, que garante prioridade a pessoas com 60 anos ou mais, gestantes, lactantes, pessoas com crianças de colo e pessoas com deficiência; dentro de cada fila, ordem de chegada;</li>
+<li>cada senha está ligada a um cenário, e chamá-la inicia a sessão de treino com aquele cidadão.</li>
+</ul>
+<p>Uma escolha de realismo com efeito pedagógico: <strong>o balcão mostra apenas o serviço e a prioridade, nunca o perfil da persona</strong>. O atendente real também não sabe quem é fraudador antes de conversar.</p>
+<p>O aviso sonoro do painel é gerado em código (<code>src/civis/counter/chime.py</code>, WAV mono de 16 bits), sem nenhum arquivo de áudio de terceiros no repositório.</p>
+<h3>4.2 Atendimento por voz full-duplex</h3>
+<p>O plano de trabalho previa o modo de voz como escopo condicional, ativado apenas se as semanas finais comportassem sem impacto nas métricas M1–M5. Com o núcleo concluído, ele foi implementado.</p>
+<p>Como o Streamlit funciona em ciclo requisição/resposta e não mantém canal de áudio aberto, a voz roda em um gateway separado (<code>src/civis/voice/gateway.py</code>, FastAPI + WebSocket, porta 8602), iniciado automaticamente pelo app quando necessário (<code>src/civis/web/voice_link.py</code>).</p>
+<pre><code> microfone ─► VAD no navegador ─► WebSocket ─► STT (gpt-4o-mini-transcribe)
+                                                   │
+                                                   ▼
+                                  SessionOrchestrator (mesma FSM do chat)
+                                                   │ tokens em streaming
+                                                   ▼
+             alto-falante ◄─ áudio por frase ◄─ TTS (gpt-4o-mini-tts)
+</code></pre>
+<p>Decisões relevantes:</p>
+<ul>
+<li><strong>Mesmo motor do chat.</strong> A persona continua conduzida pelo <code>SessionOrchestrator</code> (FSM, recuperação seletiva de fatos, bloqueio de ações), através de um módulo sem dependência de interface (<code>src/civis/session/live_session.py</code>). A sessão de voz é gravada na mesma estrutura de pastas, então correção, replay e painel de gestão funcionam sem mudança.</li>
+<li><strong>Síntese frase a frase.</strong> O texto da persona é cortado em frases à medida que o LLM gera, e cada frase é sintetizada assim que fica pronta, sem esperar a resposta inteira.</li>
+<li><strong>Interrupção (barge-in).</strong> Uma detecção de voz no navegador calibra o ruído ambiente e usa um limiar mais rígido enquanto a persona fala, para não confundir o eco do alto-falante com o atendente. Quando o atendente interrompe, o áudio para, e a transcrição registra apenas o trecho efetivamente ouvido, seguido da marca <code>[interrompida pelo atendente]</code>. O juiz avalia o que de fato aconteceu.</li>
+<li><strong>Voz por persona.</strong> Voz feminina ou masculina inferida do nome e tom por perfil: insegura e lenta para a cidadã confusa, seca e impaciente para o agressivo, e cordial e persuasiva para o fraudador. A última é deliberada: engenharia social bem-feita soa agradável, não ameaçadora.</li>
+</ul>
+<hr>
+<h2>5. Verificação</h2>
+<p>Além dos testes unitários de cada módulo novo (fila, aviso sonoro, renderizador de documentos, gateway de voz com cliente HTTP simulado, páginas via <code>AppTest</code>), o período introduziu <strong>testes ponta a ponta versionados</strong> em <code>tests/e2e/</code>, executados contra o app rodando com LLMs reais:</p>
+<ul>
+<li><code>counter_flow.mjs</code>: totem → painel → chamada da senha → atendimento;</li>
+<li><code>live_chat_flow.mjs</code>: sessão de chat completa até a nota do juiz;</li>
+<li><code>voice_flow.mjs</code>: cabine de voz com <strong>microfone simulado</strong> (arquivo WAV injetado no Chromium), exercitando transcrição real, resposta falada, emissão do documento e avaliação.</li>
+</ul>
+<p>Todos os fluxos foram conferidos com capturas de tela em desktop e em celular.</p>
+<hr>
+<h2>6. Riscos e trabalho remanescente</h2>
+<ol>
+<li><strong>Latência da voz.</strong> O plano fixou a meta de &lt; 1,5 s ponta a ponta por turno. A arquitetura frase a frase ainda espera cada frase ser sintetizada por completo antes de tocar. Medir e atacar esse tempo é o primeiro item do próximo período.</li>
+<li><strong>Persona e ações de balcão.</strong> Em teste de uso, ao emitir o documento ou encerrar o atendimento, a persona não reagia ao gesto e continuava pedindo o que já tinha recebido. O relatório parcial 1 tratou uma primeira versão desse defeito, que mostrava a ação no histórico, mas isso não bastou. A correção estrutural fica para o próximo período.</li>
+<li><strong>Dependência de provedor.</strong> STT e TTS dependem da API da OpenAI; os modelos são configuráveis por variável de ambiente (<code>CIVIS_STT_MODEL</code>, <code>CIVIS_TTS_MODEL</code>) para trocar sem mudar código.</li>
+</ol>
+<hr>
+<h2>7. Referências</h2>
+<ul>
+<li><strong>Lei nº 10.048/2000.</strong> Dá prioridade de atendimento às pessoas que especifica.</li>
+<li><strong>Lei nº 13.709/2018.</strong> Lei Geral de Proteção de Dados Pessoais (LGPD), art. 12.</li>
+<li><strong>OWASP Foundation.</strong> <em>OWASP Top 10 for Large Language Model Applications</em>, v2.0 (2025).</li>
+<li><strong>Shi, J. et al.</strong> (2024). <em>Optimization-based Prompt Injection Attack to LLM-as-a-Judge.</em> CCS '24.</li>
+</ul>
+<hr>
+<p><em>Documento vivo. Próxima entrega parcial: relatório 4, sobre a inteligência da persona diante das ações de balcão e a latência da voz.</em></p>
+</body>
+</html>

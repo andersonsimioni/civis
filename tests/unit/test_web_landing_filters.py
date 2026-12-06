@@ -26,7 +26,7 @@ from civis.scenarios.discovery import ScenarioCard, discover_scenarios
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _APP_PATH = _REPO_ROOT / "src" / "civis" / "web" / "app.py"
-_PAGES_DIR = _REPO_ROOT / "src" / "civis" / "web" / "pages"
+_PAGES_DIR = _REPO_ROOT / "src" / "civis" / "web" / "views"
 _SCENARIOS_DIR = _REPO_ROOT / "data" / "scenarios"
 
 

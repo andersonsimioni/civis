@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <title>CIVIS — Relatório Parcial 2</title>
+    <style>
+@page {
+    size: A4;
+    margin: 20mm 18mm 20mm 18mm;
+}
+
+:root {
+    --ink: #1a1a1a;
+    --muted: #555;
+    --accent: #0b5394;
+    --rule: #d0d7de;
+    --code-bg: #f6f8fa;
+    --code-ink: #24292f;
+    --table-header: #f0f3f7;
+    --callout-bg: #fff8e1;
+    --callout-border: #f0c000;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 10.5pt; }
+
+body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    line-height: 1.55;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+h1 {
+    font-size: 22pt;
+    margin: 0 0 6pt 0;
+    color: var(--accent);
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 6pt;
+    page-break-after: avoid;
+}
+
+h2 {
+    font-size: 15pt;
+    margin: 22pt 0 8pt 0;
+    color: var(--accent);
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 3pt;
+    page-break-after: avoid;
+}
+
+h3 {
+    font-size: 12.5pt;
+    margin: 16pt 0 6pt 0;
+    color: var(--ink);
+    page-break-after: avoid;
+}
+
+h4 {
+    font-size: 11pt;
+    margin: 12pt 0 4pt 0;
+    color: var(--muted);
+}
+
+p, ul, ol { margin: 0 0 8pt 0; }
+
+ul, ol { padding-left: 20pt; }
+
+li { margin-bottom: 3pt; }
+
+strong { color: var(--ink); }
+
+em { color: var(--muted); font-style: italic; }
+
+hr {
+    border: none;
+    border-top: 1px solid var(--rule);
+    margin: 20pt 0;
+}
+
+/* Blockquote used as key-message callout. */
+blockquote {
+    margin: 10pt 0;
+    padding: 10pt 14pt;
+    background: var(--callout-bg);
+    border-left: 3pt solid var(--callout-border);
+    font-style: normal;
+    color: var(--ink);
+}
+
+blockquote p { margin: 0; }
+
+/* Tables — no zebra, subtle rules, header emphasized. */
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 10pt 0;
+    font-size: 9.5pt;
+    page-break-inside: avoid;
+}
+
+th {
+    background: var(--table-header);
+    color: var(--ink);
+    text-align: left;
+    padding: 6pt 8pt;
+    border-bottom: 1.5pt solid var(--rule);
+    font-weight: 600;
+}
+
+td {
+    padding: 5pt 8pt;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+}
+
+/* Code blocks — monospace, tinted background, no border for softness. */
+pre {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    padding: 8pt 10pt;
+    border-radius: 4pt;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 8.5pt;
+    line-height: 1.45;
+    overflow-x: auto;
+    page-break-inside: avoid;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+code {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 9pt;
+    background: var(--code-bg);
+    color: var(--code-ink);
+    padding: 1pt 4pt;
+    border-radius: 3pt;
+}
+
+pre code {
+    background: transparent;
+    padding: 0;
+    font-size: 8.5pt;
+}
+
+/* Prevent page break inside major structural blocks. */
+h1, h2, h3, h4 { break-after: avoid-page; }
+table, pre, blockquote { break-inside: avoid; }
+</style>
+</head>
+<body>
+<h1>CIVIS — Relatório Parcial 2</h1>
+<p><strong>Disciplina:</strong> INE5448 — Inteligência Artificial e Segurança da Informação<br>
+<strong>Semestre:</strong> 2026.2 — UFSC<br>
+<strong>Aluno:</strong> Anderson Simioni Assunção<br>
+<strong>Contato:</strong> anderson.simioni22@gmail.com<br>
+<strong>Docente:</strong> Prof. Custódio<br>
+<strong>Período coberto:</strong> 29/09/2026 → 13/10/2026<br>
+<strong>Data de emissão:</strong> 16 de novembro de 2026<br>
+<strong>Documento associado:</strong> <code>docs/relatorio_parcial_1.md</code>  </p>
+<hr>
+<h2>1. Introdução</h2>
+<p>O relatório parcial 1 fechou as semanas 1 e 2 com as fases A a D concluídas e o componente A do estudo M1 executado (κ = 0,643, IC 95% [0,530; 0,729]). Para o período seguinte, ele previa a execução do <strong>componente C</strong>: amostragem manual de 10 sessões pelo coordenador, com janela anti-viés de 7 dias, liberada a partir de 06/10.</p>
+<p>Este relatório registra o que de fato aconteceu entre 29/09 e 13/10. Foi um período de <strong>baixa atividade de desenvolvimento</strong>, e o item principal previsto <strong>não foi executado</strong>. Os dois fatos são declarados aqui, e não diluídos nos relatórios seguintes.</p>
+<hr>
+<h2>2. O que foi feito no período</h2>
+<h3>2.1 Validação de uso de uma variante regional</h3>
+<p>Em 13/10 foi conduzida uma sessão completa de teste manual com o cenário <code>rg_urgent_sul_v1</code>, a variante com sotaque regional do Sul do cenário de RG urgente com usuário agressivo, introduzida na ONDA 1. A sessão usou a configuração padrão (persona <code>gpt-4o-mini</code>, juiz <code>gpt-4o</code>), teve 11 turnos com emissão de documento e terminou com veredito do juiz, detector de contradições e detector de honeytokens executados.</p>
+<p>O objetivo foi confirmar que a variante regional funciona ponta a ponta com o pipeline completo, e não apenas nos testes unitários do bloco de sotaque. A sessão está preservada em <code>data/sessions/2026-10-13_183913/</code>.</p>
+<h3>2.2 Primeiro rascunho do pitch deck</h3>
+<p>Também em 13/10 foi produzido um primeiro rascunho do deck do pitch com auxílio de uma ferramenta generativa externa (<code>docs/CIVIS - Pitch Deck Document.pdf</code>). Na revisão, o rascunho foi considerado insuficiente para o pitch: narrativa genérica e números do estudo mal aproveitados. Ele foi mantido apenas como referência, e o deck será refeito a partir dos artefatos do repositório.</p>
+<hr>
+<h2>3. Componente C do estudo M1: não executado</h2>
+<h3>3.1 Situação</h3>
+<p>A avaliação manual das 10 sessões <strong>não foi realizada no período</strong>. O protocolo (<code>docs/study_protocol.md</code>, v2.0) não sofreu alteração, e o resultado do componente A continua sendo o único dado de concordância disponível.</p>
+<p>Isso tem uma consequência metodológica que precisa ficar explícita: <strong>o κ = 0,643 mede a concordância entre dois juízes automáticos de famílias distintas, não entre o juiz e um ser humano.</strong> Até o componente C ser executado, a nota automática do CIVIS está validada quanto à consistência entre modelos, mas não quanto ao alinhamento com o julgamento humano.</p>
+<h3>3.2 Por que isso não foi substituído por outra coisa</h3>
+<p>Seria possível preencher a lacuna com uma terceira opinião automática ou com uma estimativa. Nenhuma das duas substitui o componente C: um terceiro modelo mede de novo a concordância entre modelos, e uma estimativa não é um dado. O componente fica registrado como pendente até ser executado conforme o protocolo.</p>
+<h3>3.3 Condições para a execução</h3>
+<ul>
+<li>A janela anti-viés de 7 dias está cumprida, já que as 30 sessões foram geradas em 17 e 18/09 (campo <code>created_at</code> dos metadados).</li>
+<li>A amostra é sorteada com semente fixa e balanceada entre os três cenários (4 confusa, 3 fraudador, 3 agressivo), para que qualquer pessoa reproduza a mesma seleção.</li>
+<li>A leitura é <strong>cega</strong>: o avaliador vê apenas a transcrição e a rubrica leiga (<code>data/study/rubric_evaluator.md</code>), nunca as notas dos juízes.</li>
+<li>A análise compara o coordenador separadamente com cada juiz (gpt-4o e DeepSeek R1), usando o mesmo <code>scripts/compute_kappa.py</code> do componente A.</li>
+</ul>
+<hr>
+<h2>4. Riscos</h2>
+<ol>
+<li><strong>Validação humana ausente.</strong> Este é o principal risco do projeto neste ponto. Se o componente C não for executado até o relatório final, o trabalho deverá apresentar a nota automática como "consistente entre modelos", e não como "alinhada ao julgamento humano".</li>
+<li><strong>Divergência no componente C.</strong> Se o coordenador discordar sistematicamente dos dois juízes, a resposta prevista pelo protocolo é iterar a rubrica, como foi feito na passagem da v1 para a v2 no componente A, e não ajustar o limiar.</li>
+</ol>
+<hr>
+<h2>5. Referências</h2>
+<ul>
+<li><strong>Landis, J. R., &amp; Koch, G. G.</strong> (1977). <em>The measurement of observer agreement for categorical data.</em> Biometrics, 33(1), 159–174.</li>
+<li>Protocolo do estudo M1 (v2.0): <code>docs/study_protocol.md</code>.</li>
+<li>Relatório do componente A: <code>reports/study_v2_report.md</code>.</li>
+</ul>
+<hr>
+<p><em>Documento vivo. Próxima entrega parcial: relatório 3 (13/10 → 10/11).</em></p>
+</body>
+</html>

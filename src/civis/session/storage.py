@@ -79,7 +79,7 @@ class Turn(BaseModel):
         - "agent"   — the trainee's message.
         - "persona" — the LLM-driven persona reply.
         - "action"  — Phase D+++ button click. The `content` is a JSON
-                      payload (see `civis.web.pages.new_session._action_turn_content`)
+                      payload (see `civis.web.views.new_session._action_turn_content`)
                       so a single string field carries the id, label and
                       optional emitted-document details.
         - "queue"   — Onda 2 T1.3 pressure event. Injected by the chat
@@ -144,6 +144,12 @@ class SessionMetadata(BaseModel):
     # metadata files that predate this field parse to ``None``, and the
     # supervisor dashboard treats ``None`` as "anonymous".
     agent_name: str | None = None
+    # How the trainee talked to the persona: "chat" (typed) or "voice"
+    # (full-duplex audio gateway). None on sessions that predate the field.
+    channel: str | None = None
+    # Queue ticket the citizen took at the kiosk (e.g. "P-007"), when the
+    # session was started from the counter page. None otherwise.
+    ticket_code: str | None = None
 
 
 # ---- read / write helpers -------------------------------------------------

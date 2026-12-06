@@ -33,7 +33,7 @@ from civis.web.coach_view import compute_suggestion
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 _APP_PATH = _REPO_ROOT / "src" / "civis" / "web" / "app.py"
-_PAGES_DIR = _REPO_ROOT / "src" / "civis" / "web" / "pages"
+_PAGES_DIR = _REPO_ROOT / "src" / "civis" / "web" / "views"
 
 _AGENT_FIXTURE_MESSAGE = "Bom dia, senhora, sou o atendente."
 

@@ -126,7 +126,7 @@ def _extract_action_ids(transcript: SessionTranscript) -> list[str]:
     """Ordered list of action ids the attendant clicked during the session.
 
     Action turns carry a JSON payload (see
-    ``civis.web.pages.new_session._action_turn_content``): we parse it
+    ``civis.web.views.new_session._action_turn_content``): we parse it
     and pull the ``action_id`` field. Payloads that are malformed or
     missing the id are silently skipped — the transcript could have
     been hand-edited during authoring and we should not crash the

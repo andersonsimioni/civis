@@ -33,6 +33,13 @@ def format_score_average(scores: list[int]) -> str:
     return f"{sum(scores) / len(scores):.1f} / 5,0"
 
 
+def format_average_score(average: float | None) -> str:
+    """Format an already-computed 0-5 average as 'X.X / 5,0' ('—' when missing)."""
+    if average is None:
+        return "—"
+    return f"{average:.1f} / 5,0"
+
+
 def format_latency_ms(latency_ms: int | float) -> str:
     """
     Render latency in the most natural unit. Under one second we keep ms,

@@ -145,6 +145,34 @@ O CLI aceita qualquer id em `--scenario`. Referências completas:
 
 ---
 
+## Interface web, voz e balcão
+
+```bash
+streamlit run src/civis/web/app.py      # http://localhost:8501
+```
+
+- **Nova sessão** — escolha um cenário e atenda **por chat** (botão principal) ou **🎙️ por voz** (abre a cabine de voz numa aba nova).
+- **Balcão (totem)** — simula o cartório físico: o cidadão retira senha no totem (normal ou preferencial, Lei nº 10.048/2000), o painel chama com som e você atende no guichê, por chat ou por voz. Preferencial é chamada primeiro; dentro de cada fila, ordem de chegada.
+- **Sessões passadas / Gestão / Métricas** — correção com citações, painel do supervisor e telemetria. Sessões de voz e de totem aparecem com os selos 🎙️ e 🎫.
+
+### Cabine de voz (full-duplex)
+
+O Streamlit não sustenta áudio bidirecional, então a voz roda num gateway próprio (FastAPI + WebSocket) que usa **o mesmo orquestrador** do chat — FSM, fatos, ações, juiz e armazenamento são os mesmos. O app sobe o gateway sozinho na primeira visita; para subir à mão:
+
+```bash
+python -m civis voice                   # http://127.0.0.1:8602
+```
+
+- Microfone aberto o tempo todo, com cancelamento de eco; detecção de voz calibrada no ruído da sala.
+- **Barge-in:** falar por cima da persona corta o áudio dela na hora; o transcript guarda só o que foi ouvido, marcado `[interrompida pelo atendente]`, e o juiz considera isso.
+- A persona responde frase a frase (o áudio começa antes da resposta terminar), com voz e tom por perfil.
+- Modo alternativo "segurar Espaço para falar" para salas barulhentas; campo de texto como reserva.
+- Requer `OPENAI_API_KEY` no `.env` (STT + TTS). Modelos configuráveis: `CIVIS_STT_MODEL` (padrão `gpt-4o-mini-transcribe`), `CIVIS_TTS_MODEL` (padrão `gpt-4o-mini-tts`).
+
+Testes ponta a ponta no navegador (Playwright) ficam em `tests/e2e/` — chat, balcão e voz com microfone simulado. Eles chamam os LLMs de verdade (alguns centavos por rodada).
+
+---
+
 ## Configurações de juiz
 
 O CLI força O3 (persona e juiz em entradas distintas do catálogo — nenhuma autoavaliação). Dois setups suportados out-of-the-box:

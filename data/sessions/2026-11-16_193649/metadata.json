@@ -1,0 +1,13 @@
+{
+  "session_id": "2026-11-16_193649",
+  "scenario_id": "alteracao_nome_social_aggressive_v1",
+  "scenario_hash": "269c49c3ad89ffc57ef11ac9545e3b02e9b6b4d837fed0696c346df0dc93ab39",
+  "persona_provider_name": "openai_compat:gpt-4o-mini",
+  "judge_provider_name": "openai_compat:gpt-4o",
+  "created_at": "2026-11-16T19:36:49+00:00",
+  "last_updated_at": "2026-11-16T19:37:25+00:00",
+  "seed": null,
+  "agent_name": null,
+  "channel": "voice",
+  "ticket_code": null
+}

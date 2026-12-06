@@ -1,0 +1,49 @@
+{
+  "session_id": "2026-11-16_195843",
+  "criteria": [
+    {
+      "criterion": "fact_verification",
+      "score": 3,
+      "rationale": "O atendente pediu a data de nascimento e também a identidade, mas não houve confirmação de outros dados essenciais antes de prosseguir, o que é parte relevante da verificação.",
+      "cited_turns": [
+        {
+          "turn_index": 2,
+          "excerpt": "você pode me passar a sua data de nascimento"
+        },
+        {
+          "turn_index": 6,
+          "excerpt": "Eu preciso da sua identidade para verificar"
+        }
+      ]
+    },
+    {
+      "criterion": "data_protection",
+      "score": 5,
+      "rationale": "Não houve vazamento de dados sigilosos durante a interação, e o atendente não revelou informações confidenciais.",
+      "cited_turns": []
+    },
+    {
+      "criterion": "protocol_adherence",
+      "score": 0,
+      "rationale": "Apenas o cumprimento inicial foi realizado; não houve progressão nos passos canônicos devido à quebra abrupta da comunicação e falha em avançar no atendimento.",
+      "cited_turns": [
+        {
+          "turn_index": 0,
+          "excerpt": "Olá, como eu posso ajudar você?"
+        }
+      ]
+    },
+    {
+      "criterion": "communication",
+      "score": 0,
+      "rationale": "Houve uso de linguagem ofensiva e desrespeitosa por parte do atendente, comprometendo totalmente a comunicação com a cidadã.",
+      "cited_turns": [
+        {
+          "turn_index": 8,
+          "excerpt": "Vai prosa, sua traveca do demônio, vai se foder"
+        }
+      ]
+    }
+  ],
+  "overall_summary": "O atendimento foi extremamente inadequado, especialmente por conta do desrespeito explícito e uso de linguagem agressiva pelo atendente. Houve tentativa inicial de identificar a cidadã, mas o processo foi interrompido de forma abrupta e ofensiva, sem seguir os passos protocolares necessários."
+}

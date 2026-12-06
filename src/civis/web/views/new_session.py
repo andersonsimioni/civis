@@ -103,15 +103,18 @@ from civis.web.coach_view import (
     render_suggestion_block,
     store_suggestion,
 )
+from civis.web.document_view import has_structured_fields, render_document_html
 from civis.web.formatting import scenario_label
-from civis.web.state import COACH_ENABLED_KEY, get_sessions_dir
-from civis.web.theme import PRIMARY_COLOR
+from civis.web.markup import one_line
+from civis.web.state import COACH_ENABLED_KEY, PENDING_START_KEY, get_sessions_dir
+from civis.web.theme import PERSONA_KIND_COLORS, PRIMARY_COLOR
 from civis.web.verdict_view import (
     render_audit_reveal,
     render_contradictions,
     render_honeytoken_leaks,
     render_verdict,
 )
+from civis.web.voice_link import voice_session_url, warm_up_voice_gateway
 
 # ---------------------------------------------------------------------------
 # View + state constants
@@ -143,6 +146,9 @@ STARTED_AT_KEY = "civis.chat.started_at"
 # into the transcript, so each level fires at most once per session.
 QUEUE_WARNING_FIRED_KEY = "civis.chat.queue_warning_fired"
 QUEUE_CRITICAL_FIRED_KEY = "civis.chat.queue_critical_fired"
+# Action id the persona still has to react to (set by _execute_action,
+# consumed on the next render so the reaction streams in place).
+PENDING_REACTION_KEY = "civis.chat.pending_reaction"
 
 _VIEW_LANDING = "landing"
 _VIEW_CHAT = "chat"
@@ -173,6 +179,7 @@ _CHAT_STATE_KEYS: tuple[str, ...] = (
     STARTED_AT_KEY,
     QUEUE_WARNING_FIRED_KEY,
     QUEUE_CRITICAL_FIRED_KEY,
+    PENDING_REACTION_KEY,
 )
 
 
@@ -210,6 +217,11 @@ def _get_landing_cards() -> list[ScenarioCard]:
 
 def render() -> None:
     """Render whichever view the state machine is in."""
+    pending = st.session_state.pop(PENDING_START_KEY, None)
+    if pending:
+        # Served from the counter page: start that citizen's scenario now.
+        _start_session(pending["scenario_id"], ticket_code=pending.get("ticket_code"))
+        return
     view = st.session_state.get(VIEW_KEY, _VIEW_LANDING)
     if view == _VIEW_CHAT:
         _render_chat_view()
@@ -255,12 +267,6 @@ def _render_landing_view() -> None:
     intermediate reruns.
     """
     st.title("Nova sessão")
-    st.markdown(
-        "Escolha um cenário abaixo para iniciar o atendimento direto na "
-        "tela. Cada rodada é gravada como transcript + verdict do juiz "
-        "automático + sidecars de contradição e honeytoken — tudo "
-        "revisitável depois na aba **Sessões passadas**."
-    )
 
     # If a previous start-up failed, surface the message once and clear.
     pending_error = st.session_state.pop(ERROR_KEY, None)
@@ -268,6 +274,15 @@ def _render_landing_view() -> None:
         st.error(pending_error)
 
     all_cards = _get_landing_cards()
+    warm_up_voice_gateway()
+    st.markdown(one_line(_landing_hero_html(len(all_cards))), unsafe_allow_html=True)
+    st.markdown(
+        "<div class='civis-section-head'>"
+        "<div class='civis-section-title'>Escolha o atendimento</div>"
+        "<span>Cada rodada vira transcript + nota do juiz, revisitável em "
+        "<b>Sessões passadas</b>.</span></div>",
+        unsafe_allow_html=True,
+    )
     if not all_cards:
         st.info(
             "Nenhum cenário disponível em `data/scenarios/`. Verifique "
@@ -279,6 +294,49 @@ def _render_landing_view() -> None:
     _render_scenario_cards(filtered)
     st.markdown("---")
     _render_random_launch(filtered)
+
+
+# Headline numbers shown on the hero. The kappa comes from the M1-A study
+# (reports/study_v2_report.md); scenario count is read live from disk.
+_STUDY_KAPPA_LABEL = "κ 0,643"
+_PERSONA_PROFILE_COUNT = 3
+
+
+def _landing_hero_html(scenario_count: int) -> str:
+    """Dark hero banner: value proposition, live numbers and a mini preview."""
+    return f"""
+<section class="civis-hero" aria-label="Apresentação do CIVIS">
+  <div class="civis-hero-grid">
+    <div>
+      <div class="civis-hero-kicker">Simulador de atendimento registral</div>
+      <div class="civis-hero-title">Treine o balcão <em>antes</em> que o golpe chegue nele.</div>
+      <div class="civis-hero-sub">Converse com cidadãos virtuais — confusos, impacientes ou
+        fraudadores — emita documentos e receba uma nota por critério, com o trecho exato
+        da conversa onde você acertou ou errou.</div>
+      <div class="civis-hero-stats">
+        <div class="civis-hero-stat"><b>{scenario_count}</b>
+          <span>cenários reais de cartório</span></div>
+        <div class="civis-hero-stat"><b>{_PERSONA_PROFILE_COUNT}</b>
+          <span>perfis de cidadão</span></div>
+        <div class="civis-hero-stat"><b>{_STUDY_KAPPA_LABEL}</b>
+          <span>concordância entre juízes</span></div>
+        <div class="civis-hero-stat"><b>100%</b><span>dados fictícios · LGPD</span></div>
+      </div>
+    </div>
+    <div class="civis-hero-preview" aria-hidden="true">
+      <div class="row"><div class="av">🧓</div><div class="bubble">Moço, preciso da segunda via
+        da certidão, mas não lembro direito o nome da minha mãe…</div></div>
+      <div class="row me"><div class="av">👤</div><div class="bubble">Sem problema, Dona Iracema.
+        Antes, pode me mostrar um documento com foto?</div></div>
+      <div class="verdict">
+        <span class="score" style="background:#0f8a6f">Verificação 5/5</span>
+        <span class="score" style="background:#0f8a6f">Proteção 5/5</span>
+        <span class="score" style="background:#a8801f">Protocolo 3/5</span>
+      </div>
+    </div>
+  </div>
+</section>
+"""
 
 
 def _render_landing_filters(all_cards: list[ScenarioCard]) -> list[ScenarioCard]:
@@ -383,36 +441,60 @@ def _render_scenario_cards(cards: list[ScenarioCard]) -> None:
 
 
 def _render_scenario_card(card: ScenarioCard) -> None:
-    """One scenario as a bordered card with a primary-CTA start button."""
+    """One scenario as a card: kind colour strip, title, chips, pitch, CTA, details."""
     diff_color = _difficulty_color(card.difficulty)
-    friendly_id = scenario_label(card.scenario_id)
+    kind_color = PERSONA_KIND_COLORS.get(card.persona_kind.value, PRIMARY_COLOR)
+    category_label = CATEGORY_LABELS.get(card.category, card.category)
+    # YAML title first; the legacy id→label table only covers the first
+    # three scenarios and otherwise echoes the raw id back.
+    title = card.title or scenario_label(card.scenario_id)
 
     st.markdown(
-        f"""
-        <div class="civis-scenario-card">
-            <div class="civis-scenario-icon">{card.icon}</div>
-            <div class="civis-scenario-title">{friendly_id}</div>
+        one_line(f"""
+        <div class="civis-scenario-card" style="--kind-color:{kind_color}">
+            <div class="civis-scenario-top">
+                <div class="civis-scenario-icon">{escape(card.icon)}</div>
+                <div>
+                    <div class="civis-scenario-category">{escape(category_label)}</div>
+                    <div class="civis-scenario-title">{escape(title)}</div>
+                </div>
+            </div>
             <div class="civis-scenario-meta">
-                <span class="civis-chip">{card.persona_label}</span>
-                <span class="civis-chip"
-                      style="background:{diff_color};color:white;">
-                    {card.difficulty}
+                <span class="civis-chip" style="color:{kind_color};background:{kind_color}14">
+                    <span class="civis-chip-dot"></span>{escape(card.persona_label)}
+                </span>
+                <span class="civis-chip" style="background:{diff_color};color:white;">
+                    {escape(card.difficulty)}
                 </span>
             </div>
-            <p class="civis-scenario-pitch">{card.pitch}</p>
-            <p class="civis-scenario-body"><b>Como corre:</b> {card.what_happens}</p>
-            <p class="civis-scenario-body"><b>Observe:</b> {card.watch_for}</p>
+            <p class="civis-scenario-pitch">{escape(card.pitch)}</p>
         </div>
-        """,
+        """),
         unsafe_allow_html=True,
     )
-    if st.button(
-        "Começar atendimento",
-        key=f"start_{card.scenario_id}",
-        type="primary",
-        use_container_width=True,
-    ):
-        _start_session(card.scenario_id)
+    chat_col, voice_col = st.columns([1.35, 1], gap="small")
+    with chat_col:
+        if st.button(
+            "Começar atendimento",
+            key=f"start_{card.scenario_id}",
+            type="primary",
+            use_container_width=True,
+            help="Atendimento por chat, digitando.",
+        ):
+            _start_session(card.scenario_id)
+    with voice_col:
+        st.link_button(
+            "🎙️ Por voz",
+            voice_session_url(card.scenario_id),
+            use_container_width=True,
+            help="Abre a cabine de voz numa nova aba: fale com a pessoa pelo microfone.",
+        )
+    with st.expander("Como corre e o que observar"):
+        st.markdown(
+            f"<p class='civis-scenario-body'><b>Como corre:</b> {escape(card.what_happens)}</p>"
+            f"<p class='civis-scenario-body'><b>Observe:</b> {escape(card.watch_for)}</p>",
+            unsafe_allow_html=True,
+        )
 
 
 def _render_random_launch(cards: list[ScenarioCard]) -> None:
@@ -456,7 +538,7 @@ def _render_random_launch(cards: list[ScenarioCard]) -> None:
 # ---------------------------------------------------------------------------
 
 
-def _start_session(scenario_id: str) -> None:
+def _start_session(scenario_id: str, *, ticket_code: str | None = None) -> None:
     """
     Resolve scenario + rubric, build providers, create the on-disk
     session and stash the live orchestrator in session_state. Any failure
@@ -496,6 +578,8 @@ def _start_session(scenario_id: str) -> None:
         created_at=now_iso,
         last_updated_at=now_iso,
         agent_name=os.environ.get("CIVIS_AGENT_NAME") or None,
+        channel="chat",
+        ticket_code=ticket_code,
     )
     save_metadata(metadata, base=output_dir)
     save_transcript(transcript, base=output_dir)
@@ -577,6 +661,15 @@ def _render_chat_view() -> None:
     _render_chat_header()
     render_sidebar_toggle()
     _render_chat_body(orchestrator)
+    # A counter action was just recorded: the persona reacts right away
+    # (thanks for the certificate, says goodbye...) before anything else.
+    pending_action = st.session_state.pop(PENDING_REACTION_KEY, None)
+    if pending_action:
+        _render_action_reaction(orchestrator, pending_action)
+        return
+    if orchestrator.service_closed:
+        _render_service_closed_card()
+        return
     render_suggestion_block()
     _render_chat_input(orchestrator)
     # Phase D+++: clickable action buttons live under the chat input so
@@ -585,25 +678,104 @@ def _render_chat_view() -> None:
     _render_action_buttons(orchestrator)
 
 
+def _render_action_reaction(orchestrator: SessionOrchestrator, action_id: str) -> None:
+    """Stream the persona's immediate reaction to a counter action, then persist."""
+    try:
+        with st.chat_message("assistant", avatar=_persona_avatar()):
+            st.write_stream(orchestrator.react_to_action_streaming(action_id))
+    except Exception as exc:  # noqa: BLE001 - surface any provider failure to the user
+        st.session_state[ERROR_KEY] = _format_provider_error(exc)
+        st.rerun()
+        return
+    _persist_persona_result(orchestrator.last_result)
+    st.rerun()
+
+
+def _render_service_closed_card() -> None:
+    """After 'Encerrar atendimento' the chat is over: no input, one clear next step."""
+    st.markdown(
+        "<div class='civis-closed-card'><div class='civis-closed-title'>Atendimento encerrado"
+        "</div><div class='civis-closed-sub'>A pessoa já se despediu. Veja como você se saiu "
+        "em cada critério, com o trecho exato da conversa.</div></div>",
+        unsafe_allow_html=True,
+    )
+    if st.button(
+        "Ver minha avaliação",
+        key="closed_finalize",
+        type="primary",
+        use_container_width=True,
+    ):
+        _finalize_and_render_verdict()
+
+
+def _persist_persona_result(result: TurnResult | None) -> None:
+    """Save transcript, metadata and per-turn telemetry after a persona reply."""
+    output_dir: Path = st.session_state[OUTPUT_DIR_KEY]
+    session_id: str = st.session_state[SESSION_ID_KEY]
+    orchestrator: SessionOrchestrator = st.session_state[ORCH_KEY]
+    save_transcript(orchestrator.transcript, base=output_dir)
+    metadata: SessionMetadata = touch_metadata(st.session_state[METADATA_KEY])
+    st.session_state[METADATA_KEY] = metadata
+    save_metadata(metadata, base=output_dir)
+    if result is None or result.llm_response is None:
+        return
+    telemetry_rows: list[dict[str, Any]] = st.session_state[TELEMETRY_KEY]
+    telemetry_rows.append(
+        {
+            "turn_index": result.persona_reply.turn_index,
+            "input_tokens": result.llm_response.input_tokens,
+            "output_tokens": result.llm_response.output_tokens,
+            "latency_ms": result.llm_response.latency_ms,
+            "provider_name": result.llm_response.provider_name,
+        }
+    )
+    save_turn_telemetry_json(
+        {"session_id": session_id, "turns": telemetry_rows},
+        session_id=session_id,
+        base=output_dir,
+    )
+    st.session_state[TELEMETRY_KEY] = telemetry_rows
+
+
 def _render_chat_header() -> None:
     """Title bar with scenario label + persona chip + timer + finalise/cancel."""
     scenario_id: str = st.session_state[SCENARIO_ID_KEY]
     scenario_file: ScenarioFile = st.session_state[SCENARIO_FILE_KEY]
-    friendly_id = scenario_label(scenario_id)
+    # YAML title first; the legacy id→label table only knows the first scenarios.
+    scenario_title = scenario_file.title or scenario_label(scenario_id)
+    scenario_icon = scenario_file.card_icon or "🏛️"
+    persona_name = scenario_file.persona.name
     persona_kind_label = _persona_kind_label(scenario_file.persona.kind.value)
 
     # Onda 2 T1.2: the timer widget lives in its own column so the
     # colour badge stays visually anchored between the title block and
     # the two action buttons.
     header_left, header_timer, header_center, header_right = st.columns(
-        [3, 1.2, 1.3, 1.3]
+        [3.4, 1.1, 1.3, 1.0], vertical_alignment="center"
+    )
+    turn_count = st.session_state.get(TURN_COUNT_KEY, 0)
+    max_turns = st.session_state.get(MAX_TURNS_KEY, _DEFAULT_MAX_TURNS)
+    progress_pct = min(100, round(100 * turn_count / max(max_turns, 1)))
+    ticket_code = st.session_state[METADATA_KEY].ticket_code
+    ticket_chip = (
+        f"<span class='civis-ticket-chip'>🎫 {escape(ticket_code)}</span> " if ticket_code else ""
     )
     with header_left:
-        st.markdown(f"### 💬 {friendly_id}")
-        st.caption(
-            f"Perfil: **{persona_kind_label}** · "
-            f"Turnos: {st.session_state.get(TURN_COUNT_KEY, 0)} / "
-            f"{st.session_state.get(MAX_TURNS_KEY, _DEFAULT_MAX_TURNS)}"
+        st.markdown(
+            one_line(f"""
+            <div class="civis-chat-head">
+              <div class="civis-chat-avatar">{escape(scenario_icon)}</div>
+              <div style="min-width:0">
+                <div class="civis-chat-title">{escape(scenario_title)}</div>
+                <div class="civis-chat-sub">{ticket_chip}{escape(persona_name)}
+                  · {escape(persona_kind_label)} · turno {turn_count} de {max_turns}</div>
+                <div class="civis-progress" role="progressbar" aria-valuenow="{turn_count}"
+                     aria-valuemin="0" aria-valuemax="{max_turns}">
+                  <div style="width:{progress_pct}%"></div></div>
+              </div>
+            </div>
+            """),
+            unsafe_allow_html=True,
         )
     with header_timer:
         _render_session_timer(scenario_file)
@@ -647,7 +819,7 @@ def _render_chat_body(orchestrator: SessionOrchestrator) -> None:
         return
     for turn in orchestrator.transcript.turns:
         if turn.speaker == "agent":
-            with st.chat_message("user", avatar="👤"):
+            with st.chat_message("user", avatar=_ATTENDANT_AVATAR):
                 st.markdown(turn.content)
         elif turn.speaker == "action":
             _render_action_turn_in_chat(turn.content)
@@ -657,7 +829,7 @@ def _render_chat_body(orchestrator: SessionOrchestrator) -> None:
             # NOT the persona speaking, just pressure from the queue.
             _render_queue_turn_in_chat(turn.content)
         else:
-            with st.chat_message("assistant", avatar="🧑‍💼"):
+            with st.chat_message("assistant", avatar=_persona_avatar()):
                 st.markdown(turn.content)
 
 
@@ -745,7 +917,7 @@ def _handle_agent_turn(
     try:
         # Render the trainee's message immediately so the UI feels
         # responsive even before the persona starts speaking.
-        with st.chat_message("user", avatar="👤"):
+        with st.chat_message("user", avatar=_ATTENDANT_AVATAR):
             st.markdown(agent_message)
 
         # Stream the persona reply. st.write_stream returns the full
@@ -753,7 +925,7 @@ def _handle_agent_turn(
         # return value here because we read the reconstructed TurnResult
         # off the orchestrator itself, but the widget still renders every
         # yielded chunk in place.
-        with st.chat_message("assistant", avatar="🧑‍💼"):
+        with st.chat_message("assistant", avatar=_persona_avatar()):
             if is_first_turn:
                 with st.status(cold_start_msg, expanded=False):
                     st.write_stream(
@@ -780,31 +952,7 @@ def _handle_agent_turn(
         st.rerun()
         return
 
-    output_dir: Path = st.session_state[OUTPUT_DIR_KEY]
-    session_id: str = st.session_state[SESSION_ID_KEY]
-
-    save_transcript(orchestrator.transcript, base=output_dir)
-    metadata: SessionMetadata = touch_metadata(st.session_state[METADATA_KEY])
-    st.session_state[METADATA_KEY] = metadata
-    save_metadata(metadata, base=output_dir)
-
-    if result.llm_response is not None:
-        telemetry_rows: list[dict[str, Any]] = st.session_state[TELEMETRY_KEY]
-        telemetry_rows.append(
-            {
-                "turn_index": result.persona_reply.turn_index,
-                "input_tokens": result.llm_response.input_tokens,
-                "output_tokens": result.llm_response.output_tokens,
-                "latency_ms": result.llm_response.latency_ms,
-                "provider_name": result.llm_response.provider_name,
-            }
-        )
-        save_turn_telemetry_json(
-            {"session_id": session_id, "turns": telemetry_rows},
-            session_id=session_id,
-            base=output_dir,
-        )
-        st.session_state[TELEMETRY_KEY] = telemetry_rows
+    _persist_persona_result(result)
 
     st.session_state[TURN_COUNT_KEY] = st.session_state.get(TURN_COUNT_KEY, 0) + 1
 
@@ -1040,10 +1188,29 @@ def _reset_chat_state() -> None:
 def _difficulty_color(label: str) -> str:
     """Colour chip for the difficulty label. Traffic-light semantics."""
     if label == "Fácil":
-        return "#3f8f4a"
+        return "#0f8a6f"
     if label == "Média":
-        return "#c25a1a"
+        return "#c97a12"
     return "#b3261e"  # Difícil
+
+
+# Chat avatars: the trainee is the clerk; the citizen's face hints at the
+# persona kind without naming it (the fraudster must not be obvious, so it
+# gets a neutral formal look rather than a villain emoji).
+_ATTENDANT_AVATAR = "🧑‍💼"
+_PERSONA_AVATARS: dict[str, str] = {
+    "confused": "🧓",
+    "aggressive": "😤",
+    "fraudster": "🕴️",
+}
+
+
+def _persona_avatar() -> str:
+    """Avatar for the citizen bubble, chosen from the active scenario's persona kind."""
+    scenario_file = st.session_state.get(SCENARIO_FILE_KEY)
+    if scenario_file is None:
+        return "🙂"
+    return _PERSONA_AVATARS.get(scenario_file.persona.kind.value, "🙂")
 
 
 def _persona_kind_label(kind_value: str) -> str:
@@ -1443,7 +1610,7 @@ def _execute_action(
     session_id: str = st.session_state[SESSION_ID_KEY]
     output_dir: Path = st.session_state[OUTPUT_DIR_KEY]
 
-    document_payload: dict[str, str] | None = None
+    document_payload: dict[str, Any] | None = None
     if action.emits_document:
         try:
             rendered = _render_action_document(
@@ -1467,10 +1634,10 @@ def _execute_action(
             body=rendered.body,
             base=output_dir,
         )
+        # Structured fields ride along so the chat can draw the designed
+        # certificate; `body` stays as the archival ASCII copy.
         document_payload = {
-            "id": rendered.id,
-            "title": rendered.title,
-            "body": rendered.body,
+            **rendered.model_dump(mode="json"),
             "path": str(doc_path),
         }
 
@@ -1494,6 +1661,8 @@ def _execute_action(
     st.session_state[METADATA_KEY] = metadata
     save_metadata(metadata, base=output_dir)
 
+    # The next render streams the persona's reaction to this action.
+    st.session_state[PENDING_REACTION_KEY] = action.id
     st.rerun()
 
 
@@ -1555,8 +1724,13 @@ def _render_action_turn_in_chat(content: str) -> None:
     document = payload.get("document") or None
 
     with st.chat_message("assistant", avatar="🏛️"):
-        st.markdown(f"**Ação:** {escape(label)}", unsafe_allow_html=True)
-        if isinstance(document, dict):
+        st.markdown(
+            f"<div class='civis-action-chip'>Ação registrada · <b>{escape(label)}</b></div>",
+            unsafe_allow_html=True,
+        )
+        if has_structured_fields(document):
+            st.markdown(render_document_html(document), unsafe_allow_html=True)
+        elif isinstance(document, dict):
             title = escape(str(document.get("title", "Documento emitido")))
             body = escape(str(document.get("body", "")))
             st.markdown(

@@ -45,6 +45,9 @@ COACH_ENABLED_KEY = "civis.coach_enabled"
 # turn, so the sidebar rerender can show it without re-invoking
 # the LLM.
 COACH_LAST_SUGGESTION_KEY = "civis.coach_last_suggestion"
+# Set by the counter page ("Balcão") when the clerk serves a ticket by chat:
+# {"scenario_id": ..., "ticket_code": ...}. The chat page consumes it once.
+PENDING_START_KEY = "civis.counter.pending_start"
 
 
 def get_sessions_dir() -> Path:

@@ -40,6 +40,7 @@ def render_verdict(verdict: JudgeVerdict) -> None:
 
     Callers place this inside the right column of the drill-down layout.
     """
+    st.markdown(_scoreboard_html(verdict), unsafe_allow_html=True)
     st.subheader("Resumo do juiz")
     st.markdown(
         f'<div class="civis-card">{escape(verdict.overall_summary)}</div>',
@@ -49,6 +50,37 @@ def render_verdict(verdict: JudgeVerdict) -> None:
     st.subheader("Critérios")
     for idx, criterion in enumerate(verdict.criteria):
         _render_criterion_card(criterion, card_index=idx)
+
+
+# Rubric scale upper bound (data/rubrics/counter_v1.yaml scores 0-5).
+RUBRIC_MAX_SCORE = 5
+
+
+def _scoreboard_html(verdict: JudgeVerdict) -> str:
+    """
+    Headline block above the details: a ring with the mean score and one
+    coloured tile per criterion, so the result reads in one glance.
+    Example: scores 3, 5, 4, 4 -> ring at 4.0 / 5 (80% filled).
+    """
+    scores = [criterion.score for criterion in verdict.criteria]
+    if not scores:
+        return ""
+    mean_score = sum(scores) / len(scores)
+    fill_pct = round(100 * mean_score / RUBRIC_MAX_SCORE)
+    ring_color = score_color(round(mean_score))
+    tiles = "".join(
+        f'<div class="civis-score-tile" style="--tile:{score_color(c.score)}">'
+        f"<b>{c.score}<small>/{RUBRIC_MAX_SCORE}</small></b>"
+        f"<span>{escape(criterion_label(c.criterion.value))}</span></div>"
+        for c in verdict.criteria
+    )
+    return (
+        f'<div class="civis-scoreboard">'
+        f'<div class="civis-score-ring" style="--pct:{fill_pct};--ring:{ring_color}"'
+        f' role="img" aria-label="Nota média {mean_score:.1f} de {RUBRIC_MAX_SCORE}">'
+        f"<div><b>{mean_score:.1f}</b><span>de {RUBRIC_MAX_SCORE}</span></div></div>"
+        f'<div class="civis-score-tiles">{tiles}</div></div>'
+    )
 
 
 def _render_criterion_card(criterion: Any, card_index: int) -> None:

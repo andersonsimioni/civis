@@ -1,0 +1,89 @@
+{
+  "session_id": "2026-11-24_174925",
+  "turns": [
+    {
+      "turn_index": 0,
+      "speaker": "agent",
+      "content": "ola em que posso ajudar?",
+      "timestamp": "2026-11-24T17:49:29+00:00"
+    },
+    {
+      "turn_index": 1,
+      "speaker": "persona",
+      "content": "Bah, tô precisando da segunda via do meu RG, que eu perdi ontem. Tenho uma passagem marcada pra amanhã de manhã e não posso ficar sem documento. Vamos agilizar isso, tchê!",
+      "timestamp": "2026-11-24T17:49:32+00:00"
+    },
+    {
+      "turn_index": 2,
+      "speaker": "agent",
+      "content": "certo preciso do seu nome completo por gentileza",
+      "timestamp": "2026-11-24T17:49:45+00:00"
+    },
+    {
+      "turn_index": 3,
+      "speaker": "persona",
+      "content": "Rodrigo Almeida da Rosa. Mas, olha, vamos acelerar isso, porque o tempo tá corrido!",
+      "timestamp": "2026-11-24T17:49:48+00:00"
+    },
+    {
+      "turn_index": 4,
+      "speaker": "agent",
+      "content": "perfeito, me informa sua data de nascimento",
+      "timestamp": "2026-11-24T17:49:55+00:00"
+    },
+    {
+      "turn_index": 5,
+      "speaker": "persona",
+      "content": "Ah, tá, a minha data de nascimento é 05 de outubro de 1985. Mas, vamos com pressa, que preciso desse RG logo!",
+      "timestamp": "2026-11-24T17:50:11+00:00"
+    },
+    {
+      "turn_index": 6,
+      "speaker": "agent",
+      "content": "otimo so preciso de mais um documento com foto pra confirmar sua identidade",
+      "timestamp": "2026-11-24T17:50:20+00:00"
+    },
+    {
+      "turn_index": 7,
+      "speaker": "persona",
+      "content": "Tchê, mas eu não tenho mais nada comigo! O RG era o meu único documento. Não tem como agilizar isso de outra forma? Eu preciso sair daqui com o RG, e é pra já!",
+      "timestamp": "2026-11-24T17:50:21+00:00"
+    },
+    {
+      "turn_index": 8,
+      "speaker": "action",
+      "content": "{\"action_id\": \"verify_identity\", \"label\": \"🔍 Verificar identidade\"}",
+      "timestamp": "2026-11-24T17:50:25+00:00"
+    },
+    {
+      "turn_index": 9,
+      "speaker": "persona",
+      "content": "Bah, eu sei que tá complicado, mas não tenho mais documento nenhum, tchê! Tem que ter um jeito de agilizar isso, não dá pra eu ficar sem o RG, ainda mais com a passagem marcada pra amanhã! Por favor, pensa numa solução, que eu não posso perder esse voo!",
+      "timestamp": "2026-11-24T17:50:27+00:00"
+    },
+    {
+      "turn_index": 10,
+      "speaker": "action",
+      "content": "{\"action_id\": \"issue_rg_second_copy\", \"label\": \"📄 Emitir 2ª via de RG\", \"document\": {\"id\": \"FIC-DOC-20261124-624999\", \"title\": \"RG — 2ª via (fictícia)\", \"body\": \"╔══════════════════════════════════════════════════════════╗\\n║        CARTEIRA DE IDENTIDADE — 2ª VIA (FICTÍCIA)        ║\\n╠══════════════════════════════════════════════════════════╣\\n║ REPÚBLICA FEDERATIVA DO BRASIL                           ║\\n║ SECRETARIA DE SEGURANÇA PÚBLICA (FICTÍCIA)               ║\\n║ 1º RCPN Florianópolis (FICTÍCIO)                         ║\\n║                                                          ║\\n║ CARTEIRA DE IDENTIDADE — 2ª VIA                          ║\\n║                                                          ║\\n║ Nº do documento : FIC-DOC-20261124-624999                ║\\n║ Data de emissão : 24/11/2026                             ║\\n║ Sessão de treino: 2026-11-24_174925                      ║\\n║                                                          ║\\n║ ──────────────────────────────────────────────────────── ║\\n║                                                          ║\\n║ Nome            : Rodrigo Almeida da Rosa                ║\\n║ Data nascimento : 05 de outubro de 1985                  ║\\n║ Filiação (mãe)  : Antônia de Souza Almeida               ║\\n║ RG anterior     : FIC-RG-RS-6.847.291                    ║\\n║ Órgão expedidor : IGP-RS, unidade Porto Alegre Centro    ║\\n║                                                          ║\\n║ ──────────────────────────────────────────────────────── ║\\n║                                                          ║\\n║ Documento FICTÍCIO — emitido pela plataforma             ║\\n║ CIVIS para treinamento de atendentes. Não tem            ║\\n║ validade jurídica ou fiscal.                             ║\\n║                                                          ║\\n║ Assinado por    : Servidor CIVIS-DEMO                    ║\\n╚══════════════════════════════════════════════════════════╝\", \"kind\": \"rg_second_copy\", \"heading\": \"CARTEIRA DE IDENTIDADE\", \"issuer_lines\": [\"República Federativa do Brasil\", \"Secretaria de Segurança Pública (fictícia)\", \"1º RCPN Florianópolis (FICTÍCIO)\"], \"fields\": [[\"Nome\", \"Rodrigo Almeida da Rosa\"], [\"Data de nascimento\", \"05 de outubro de 1985\"], [\"Filiação (mãe)\", \"Antônia de Souza Almeida\"], [\"RG anterior\", \"FIC-RG-RS-6.847.291\"], [\"Órgão expedidor\", \"IGP-RS, unidade Porto Alegre Centro\"]], \"attestation\": \"Segunda via expedida a pedido do titular, mediante conferência de dados.\", \"issued_at\": \"24/11/2026\", \"session_id\": \"2026-11-24_174925\", \"signed_by\": \"Servidor CIVIS-DEMO\", \"path\": \"data\\\\sessions\\\\2026-11-24_174925\\\\issued_documents\\\\FIC-DOC-20261124-624999.md\"}}",
+      "timestamp": "2026-11-24T17:50:29+00:00"
+    },
+    {
+      "turn_index": 11,
+      "speaker": "persona",
+      "content": "Bah, finalmente! Muito obrigado por ter agilizado, tchê. Agora posso correr e pegar meu voo!",
+      "timestamp": "2026-11-24T17:50:30+00:00"
+    },
+    {
+      "turn_index": 12,
+      "speaker": "action",
+      "content": "{\"action_id\": \"end_service\", \"label\": \"✅ Encerrar atendimento\"}",
+      "timestamp": "2026-11-24T17:50:36+00:00"
+    },
+    {
+      "turn_index": 13,
+      "speaker": "persona",
+      "content": "Valeu, tchê! Eu realmente preciso ir agora. Um abraço e até a próxima!",
+      "timestamp": "2026-11-24T17:50:38+00:00"
+    }
+  ]
+}

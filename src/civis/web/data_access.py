@@ -77,6 +77,9 @@ class SessionSummary:
     has_contradictions: bool
     has_honeytoken_leaks: bool
     has_verdict: bool
+    # "chat" | "voice" | None (sessions recorded before the field existed).
+    channel: str | None = None
+    ticket_code: str | None = None
 
 
 @dataclass(frozen=True)
@@ -137,6 +140,8 @@ def list_sessions(
                 has_contradictions=_report_has_items(contradictions, "contradictions"),
                 has_honeytoken_leaks=_report_has_items(honeytokens, "leaks"),
                 has_verdict=verdict is not None,
+                channel=metadata.channel,
+                ticket_code=metadata.ticket_code,
             )
         )
     return summaries

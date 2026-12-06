@@ -51,10 +51,19 @@ from dataclasses import dataclass, field
 from pydantic import BaseModel
 
 from civis.fsm.engine import advance_turn
+from civis.fsm.states import EmotionalState, Phase
 from civis.llm.provider import LLMMessage, LLMProvider, LLMResponse
 from civis.personas.base import PersonaState
 from civis.prompts.fact_retrieval import fact_keys_matched_by_agent_message
 from civis.prompts.persona import build_persona_prompt
+from civis.session.counter_events import (
+    OUTCOME_CLOSED,
+    OUTCOME_DELIVERED,
+    counter_events,
+    is_service_closed,
+    reaction_cue,
+    state_notes,
+)
 from civis.session.fact_matching import fact_value_appears_in_reply
 from civis.session.scenario import ScenarioFile
 from civis.session.storage import SessionTranscript, Turn
@@ -67,7 +76,8 @@ class TurnResult(BaseModel):
     FSM state after both turns landed.
     """
 
-    agent_turn: Turn
+    # None when the persona reacted to a counter action rather than to speech.
+    agent_turn: Turn | None = None
     persona_reply: Turn
     state_after: PersonaState
     newly_revealed_fact_keys: list[str]
@@ -133,6 +143,7 @@ class SessionOrchestrator:
             state=self.state,
             history=history,
             last_agent_message=agent_message,
+            counter_notes=self._counter_notes(),
         )
 
         # 4. Call the persona LLM. Errors bubble up; the caller (CLI)
@@ -220,6 +231,7 @@ class SessionOrchestrator:
             state=self.state,
             history=history,
             last_agent_message=agent_message,
+            counter_notes=self._counter_notes(),
         )
 
         # 4. Consume the stream. Content pieces are yielded to the caller
@@ -279,6 +291,91 @@ class SessionOrchestrator:
             state_after=self.state,
             newly_revealed_fact_keys=newly_revealed,
             matched_fact_keys=matched_keys,
+            llm_response=final_response,
+        )
+
+    # ---- counter actions ------------------------------------------------------
+
+    @property
+    def service_closed(self) -> bool:
+        """True once the clerk pressed an end-of-service action."""
+        return is_service_closed(counter_events(self.transcript, self.scenario))
+
+    def _counter_notes(self) -> list[str]:
+        return state_notes(counter_events(self.transcript, self.scenario))
+
+    def react_to_action(self, action_id: str) -> TurnResult:
+        """Non-streaming :meth:`react_to_action_streaming`; returns the result."""
+        for _ in self.react_to_action_streaming(action_id):
+            pass
+        assert self.last_result is not None  # set when the generator drains
+        return self.last_result
+
+    def react_to_action_streaming(self, action_id: str) -> Iterator[str]:
+        """
+        Let the persona react right away to the counter action just recorded
+        (the last transcript turn must be that action), e.g. thank the clerk
+        for the certificate or say goodbye when the service is closed.
+
+        Delivered / closed outcomes move the FSM to RESOLUTION so the tone and
+        phase match a conversation that is wrapping up. No agent turn is
+        recorded and the FSM turn counter does not advance: nobody spoke.
+        """
+        self.last_result = None
+        events = counter_events(self.transcript, self.scenario)
+        event = next((e for e in reversed(events) if e.action_id == action_id), None)
+        if event is None:
+            raise ValueError(f"No recorded action '{action_id}' to react to.")
+        if event.outcome in (OUTCOME_DELIVERED, OUTCOME_CLOSED):
+            self.state = self.state.model_copy(update={"phase": Phase.RESOLUTION})
+        if event.outcome == OUTCOME_DELIVERED:
+            # Goal reached: whoever was anxious or angry relaxes (tone + voice).
+            self.state = self.state.model_copy(update={"emotion": EmotionalState.CALM})
+
+        cue = reaction_cue(event)
+        history = _transcript_history(self.transcript, exclude_last=True)
+        system_prompt, user_prompt = build_persona_prompt(
+            state=self.state,
+            history=history,
+            last_agent_message="",
+            counter_notes=state_notes(events),
+            reaction=cue,
+        )
+
+        content_parts: list[str] = []
+        final_response: LLMResponse | None = None
+        for chunk in self.persona_provider.stream([
+            LLMMessage(role="system", content=system_prompt),
+            LLMMessage(role="user", content=user_prompt),
+        ]):
+            if chunk.content_delta:
+                content_parts.append(chunk.content_delta)
+                yield chunk.content_delta
+            if chunk.is_final:
+                final_response = chunk.final_response
+
+        full_text = "".join(content_parts)
+        if final_response is None:
+            final_response = LLMResponse(
+                content=full_text, input_tokens=0, output_tokens=0,
+                latency_ms=0, provider_name=self.persona_provider.name,
+            )
+        persona_turn = self.transcript.append("persona", full_text)
+        # Handing over a document often makes the persona say facts aloud
+        # ("aqui está meu RG, 12.345..."), so absorb them like any reply.
+        newly_revealed = self._absorb_revealed_facts(full_text, last_agent_message=None)
+        self._emit_turn_event(
+            turn_index=persona_turn.turn_index,
+            speaker="persona",
+            content=full_text,
+            newly_revealed_fact_keys=newly_revealed,
+            observed_fact_values={},
+        )
+        self.last_result = TurnResult(
+            agent_turn=None,
+            persona_reply=persona_turn,
+            state_after=self.state,
+            newly_revealed_fact_keys=newly_revealed,
             llm_response=final_response,
         )
 

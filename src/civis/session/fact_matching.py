@@ -142,7 +142,66 @@ def _date_variants(d: date) -> Sequence[str]:
         f"{d.day} de {month_name} de {yyyy}",
         f"{d.day} de {month_name}",       # covers "12 de março" alone if year already stated
         f"{dd}{mm}{yyyy}",                # "12031954" digits-only
+        *_spelled_date_variants(d, month_name),
     )
+
+
+# ---------------------------------------------------------------------------
+# Spelled-out dates ("doze de março de mil novecentos e cinquenta e quatro")
+# ---------------------------------------------------------------------------
+# Voice personas say numbers in words because that is how people talk (and
+# how TTS reads best). Words are normalize_text-shaped (no diacritics).
+
+_UNITS_PT = (
+    "", "um", "dois", "tres", "quatro", "cinco", "seis", "sete", "oito", "nove",
+    "dez", "onze", "doze", "treze", "quatorze", "quinze", "dezesseis", "dezessete",
+    "dezoito", "dezenove",
+)
+_TENS_PT = ("", "", "vinte", "trinta", "quarenta", "cinquenta", "sessenta", "setenta",
+            "oitenta", "noventa")
+_HUNDREDS_PT = ("", "cento", "duzentos", "trezentos", "quatrocentos", "quinhentos",
+                "seiscentos", "setecentos", "oitocentos", "novecentos")
+
+
+def _below_hundred_words(number: int) -> str:
+    """1..99 in words, e.g. 54 -> 'cinquenta e quatro'."""
+    if number < 20:
+        return _UNITS_PT[number]
+    tens, units = divmod(number, 10)
+    return _TENS_PT[tens] if units == 0 else f"{_TENS_PT[tens]} e {_UNITS_PT[units]}"
+
+
+def _year_words(year: int) -> str:
+    """1000..2999 in words, e.g. 1954 -> 'mil novecentos e cinquenta e quatro'."""
+    thousands, rest = divmod(year, 1000)
+    head = "mil" if thousands == 1 else f"{_UNITS_PT[thousands]} mil"
+    if rest == 0:
+        return head
+    hundreds, below = divmod(rest, 100)
+    if hundreds == 0:
+        return f"{head} e {_below_hundred_words(below)}"
+    hundred_word = "cem" if hundreds == 1 and below == 0 else _HUNDREDS_PT[hundreds]
+    if below == 0:
+        return f"{head} e {hundred_word}"
+    return f"{head} {hundred_word} e {_below_hundred_words(below)}"
+
+
+def _spelled_date_variants(d: date, month_name: str) -> tuple[str, ...]:
+    """'doze de marco de mil novecentos e cinquenta e quatro' and mixed forms."""
+    day_forms = {_below_hundred_words(d.day)}
+    if d.day == 1:
+        day_forms.add("primeiro")
+    if d.day == 14:
+        day_forms.add("catorze")
+    year_words = _year_words(d.year)
+    variants: list[str] = []
+    for day_word in day_forms:
+        variants += [
+            f"{day_word} de {month_name} de {year_words}",
+            f"{day_word} de {month_name} de {d.year}",
+            f"{d.day} de {month_name} de {year_words}",
+        ]
+    return tuple(variants)
 
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,791 @@
+% CIVIS -- final report of the proof of concept (INE5448, UFSC, 2026.2).
+% Official SBC article template (sbc-template.sty + sbc.bst, downloaded from
+% sbc.org.br). Build: latexmk -pdf main.tex  (or pdflatex/bibtex/pdflatex x2).
+
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx,url}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc,babel}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+
+\sloppy
+
+% Short helper for code identifiers (paths, module names, ids).
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\title{CIVIS: simulador de cidadão virtual com máquina de estados\\
+e juiz LLM para treinamento de atendentes de serviços registrais\\
+{\large Relatório final da prova de conceito}}
+
+\author{Anderson Simioni Assunção}
+
+\address{Departamento de Informática e Estatística\\
+  Universidade Federal de Santa Catarina (UFSC) -- Florianópolis, SC -- Brasil
+  \email{anderson.simioni22@gmail.com}
+}
+
+\begin{document}
+
+\maketitle
+
+{\let\thefootnote\relax\footnotetext{Relatório final da prova de conceito
+(PoC APP-01) da disciplina INE5448 -- Inteligência Artificial e Segurança da
+Informação, semestre 2026.2, UFSC.}}
+
+\begin{abstract}
+CIVIS trains public-registry counter clerks against LLM-generated citizen
+personas (confused, aggressive, fraudster). A finite-state machine drives each
+persona's phase and emotion while the LLM only verbalises it; a judge from a
+different model family scores the session with a declarative rubric and
+validated turn citations. Two LLM judges reached quadratic-weighted
+$\kappa = 0.643$ (95\% CI [0.530; 0.729]) on 30 sessions. This is
+inter-model agreement, not human validation, which remains pending. Security
+tests ran only against mock providers, and voice latency missed its target.
+\end{abstract}
+
+\begin{resumo}
+O CIVIS treina atendentes de balcão registral contra personas de cidadão
+geradas por LLM (confusa, agressiva, fraudadora). Uma máquina de estados
+conduz fase e emoção da persona, e o LLM só as verbaliza; um juiz de outra
+família de modelo avalia a sessão por rubrica declarativa, com citações de
+turnos validadas. Dois juízes LLM atingiram $\kappa$ ponderado de 0,643
+(IC 95\% [0,530; 0,729]) em 30 sessões. É concordância entre modelos, não
+validação humana, que segue pendente. Os testes de segurança rodaram só contra
+provedores simulados, e a latência de voz não atingiu a meta.
+\end{resumo}
+
+% =====================================================================
+\section{Introdução e contextualização}
+\label{sec:intro}
+
+\subsection{Problema e motivação}
+
+O treinamento de atendentes de balcão em serviços registrais (cartórios de
+registro civil) depende de encenação presencial: é caro, esporádico, não
+reprodutível e raramente cobre o caso mais perigoso, a \emph{engenharia
+social}, em que um fraudador usa urgência e apelo emocional para extrair dados
+sigilosos ou induzir um procedimento indevido, como a emissão de certidão em
+nome de terceiro. O CIVIS (\emph{Cidadão Virtual Simulado}) ataca esse problema
+com um simulador conversacional em que o atendente treina, por chat ou por voz,
+contra personas de cidadão geradas por modelos de linguagem de grande porte
+(LLMs) e recebe ao final uma correção automática por rubrica, com indicação dos
+turnos em que acertou ou falhou. Nenhum dado real é utilizado.
+
+Dois fatos da literatura moldam o projeto. Primeiro, LLMs conseguem sustentar
+papéis e simular comportamento humano crível
+\cite{shanahan2023roleplay,park2023generative}, mas, deixados livres, decidem
+sozinhos para onde a conversa vai e tendem a perder informação posicionada no
+meio de contextos longos \cite{liu2024lost}, o que produz personas que se
+contradizem ao longo de dezenas de turnos. Segundo, usar um LLM como avaliador
+(\emph{LLM-as-a-Judge}) é uma alternativa barata à avaliação humana
+\cite{zheng2023judging}, mas o juiz é ele próprio uma superfície de ataque:
+Shi et al. mostraram, com o JudgeDeceiver, que injeções
+de prompt otimizadas manipulam o veredito com taxas de sucesso acima de 90\%
+\cite{shi2024judgedeceiver}. Esse artigo foi objeto da análise crítica feita
+pelo autor no primeiro entregável da disciplina \cite{assuncao2026analise}, e
+conecta o CIVIS ao eixo de segurança da informação: num simulador de treino, a
+nota é o ativo a proteger. A injeção de prompt em aplicações integradas a LLMs,
+direta ou indireta \cite{greshake2023indirect}, é a primeira categoria do OWASP
+Top 10 para aplicações com LLM \cite{owasp2023llm,owasp2025llm}.
+
+\subsection{Objetivos da prova de conceito}
+
+O plano de trabalho \cite{assuncao2026plano} fixou seis objetivos específicos,
+reproduzidos aqui na redação original (o relatório parcial 1 havia reescrito a
+lista com outra numeração; este relatório volta à redação do plano):
+
+\begin{itemize}
+\item[\textbf{O1.}] Motor de personas: máquina de estados finitos (FSM) que
+  controla fases e estados emocionais, com o LLM restrito à interpretação.
+\item[\textbf{O2.}] Três perfis de cidadão (confuso, agressivo, fraudador) com
+  estado estruturado e recuperação seletiva de fatos do cenário.
+\item[\textbf{O3.}] Avaliador automático (LLM-as-a-Judge) com rubrica explícita
+  e citação de turnos, executado em modelo distinto do que interpreta a persona.
+\item[\textbf{O4.}] Teste adversarial com no mínimo 50 ataques (base OWASP Top
+  10 para LLMs), com hardening de prompt, separação instrução/dado e
+  \emph{honeytokens}.
+\item[\textbf{O5.}] Validação do juiz por estudo de concordância (kappa de
+  Cohen) sobre no mínimo 30 sessões.
+\item[\textbf{O6.}] Reprodutibilidade (cenários e rubricas declarativos, testes
+  em CI) e supervisão humana (a nota automática nunca é avaliação única).
+\end{itemize}
+
+As métricas declaradas foram: \textbf{M1} concordância do juiz com
+$\kappa \geq 0{,}6$; \textbf{M2} taxa de vazamento $< 5\%$ na bateria
+adversarial; \textbf{M3} contradições da persona por 100 turnos, com tendência
+decrescente; \textbf{M4} taxa de recusa $< 2\%$ e latência p95 $< 5$\,s por
+turno; \textbf{M5} 3 perfis $\times \geq 3$ cenários executáveis ponta a ponta.
+O modo de voz \emph{full-duplex}, com meta de latência $< 1{,}5$\,s, era escopo
+condicional.
+
+\subsection{Contribuições e organização}
+
+As contribuições desta PoC são: (i) uma arquitetura que separa roteiro (FSM
+determinística) de linguagem (LLM), com ações de balcão que alteram o estado da
+persona; (ii) um juiz em família de modelo distinta, com rubrica em YAML e
+validação programática de citações; (iii) um estudo de concordância
+inter-modelo com iteração de rubrica documentada; (iv) um ambiente adversarial
+reprodutível (bateria OWASP, honeytokens e uma adaptação \emph{pointwise} do
+JudgeDeceiver); e (v) uma camada de voz que reutiliza o mesmo motor. O código
+está em \url{https://github.com/andersonsimioni/civis}; o repositório é
+privado, e o acesso será concedido ao avaliador.
+
+A Seção~\ref{sec:metodo} descreve metodologia e arquitetura; a
+Seção~\ref{sec:impl}, a implementação; a Seção~\ref{sec:resultados}, os
+experimentos e resultados; a Seção~\ref{sec:limitacoes}, as dificuldades e
+limitações; e a Seção~\ref{sec:conclusao} conclui.
+
+% =====================================================================
+\section{Metodologia e desenvolvimento}
+\label{sec:metodo}
+
+\subsection{Abordagem}
+
+O desenvolvimento seguiu TDD (teste escrito antes ou junto do código) com
+integração contínua (\code{ruff} e \code{pytest}). Código, testes e commits
+estão em inglês; o conteúdo que chega ao LLM (prompts, rubrica, cenários) está
+em português. O cronograma de 8 semanas do plano foi executado como um roteiro
+de seis fases orientadas a entregável demonstrável: A (MVP jogável), B (juiz
+robusto), C (segurança), D (interface), E (estudo M1) e F (pitch). As fases A a
+D foram concluídas nas duas primeiras semanas, e a fase E foi antecipada por
+ser o único item declarado como inegociável no plano. O período de 29/09 a
+13/10 teve baixa atividade de desenvolvimento, e o componente humano do estudo
+previsto para ele não foi executado (Seção~\ref{sec:limitacoes}).
+
+\subsection{Tecnologias e ferramentas}
+
+A Tabela~\ref{tab:stack} resume a pilha efetivamente usada e as divergências em
+relação ao plano. As três mais relevantes foram: a troca de LLMs locais por
+APIs remotas, porque modelos locais de 7--8 bilhões de parâmetros (Qwen2.5 7B e
+Llama 3.1 8B via Ollama) produziram vereditos de baixa fidelidade em
+transcrições de 16 turnos; a ativação do plano de contingência que trocava
+React por Streamlit; e a persistência em arquivos JSON por sessão em vez de
+PostgreSQL, suficiente para a escala da PoC.
+
+\begin{table}[htbp]
+\centering
+\caption{Pilha tecnológica efetivamente utilizada}
+\label{tab:stack}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.2cm}X@{}}
+\toprule
+\textbf{Camada} & \textbf{Escolha (e divergência em relação ao plano)} \\
+\midrule
+Linguagem e contratos & Python 3.12; Pydantic 2 valida cenários, rubrica,
+  configuração e a saída estruturada do juiz. \\
+LLMs (padrão) & Persona \code{gpt-4o-mini}; juiz \code{gpt-4o}; segundo juiz
+  do estudo M1 \code{deepseek-reasoner} (DeepSeek R1). Provedores Ollama,
+  compatível com OpenAI e Anthropic atrás de uma interface única. O plano
+  previa Claude com \emph{fallback} local. \\
+Voz & STT \code{gpt-4o-mini-transcribe}, TTS \code{gpt-4o-mini-tts}
+  \cite{openai2026audio}; gateway FastAPI + WebSocket. \\
+Interface & Streamlit com navegação nativa e CSS próprio (React era a primeira
+  opção do plano). \\
+Persistência & Uma pasta por sessão com transcrição, metadados, veredito e
+  relatórios dos detectores em JSON (PostgreSQL não foi adotado). \\
+Documentos & HTML/SVG autocontido para documentos fictícios; ReportLab para o
+  certificado do atendente. \\
+Qualidade & \code{pytest} (604 testes unitários), \code{ruff}, testes ponta a
+  ponta em Playwright em \code{tests/e2e/}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Arquitetura da solução}
+
+A Figura~\ref{fig:arquitetura} mostra a arquitetura. O atendente interage pelo
+app Streamlit (chat) ou pela cabine de voz servida por um gateway FastAPI
+separado, porque o modelo requisição/resposta do Streamlit não mantém um canal
+de áudio aberto. Os dois caminhos convergem no mesmo \code{SessionOrchestrator}:
+a cada turno ele avança a FSM, seleciona os fatos do cenário relevantes,
+monta o prompt da persona, chama o LLM e registra o turno. Ao fim da sessão,
+detectores determinísticos (contradições e honeytokens) e o juiz LLM processam a
+transcrição; o veredito alimenta a tela de avaliação, o replay e o painel de
+gestão.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\sffamily\scriptsize,
+  node distance=4mm and 4mm,
+  box/.style={draw=black!70, rounded corners=2pt, align=center, fill=white,
+    minimum height=7mm, inner sep=2.5pt},
+  llm/.style={box, fill=orange!12},
+  det/.style={box, fill=blue!7},
+  outbox/.style={box, fill=green!8},
+  arr/.style={-{Stealth[length=2mm]}, thick, black!70},
+]
+\node[box, fill=black!4, minimum width=9.6cm, minimum height=19mm] (orch) {};
+\node[anchor=north, font=\sffamily\scriptsize\bfseries] at (orch.north) {SessionOrchestrator};
+\node[det, anchor=south west, text width=1.95cm] at ($(orch.south west)+(0.15,0.15)$)
+  (fsm) {FSM\\fase + emoção};
+\node[det, right=1.5mm of fsm, text width=1.95cm] (facts)
+  {Recuperação seletiva de fatos};
+\node[det, right=1.5mm of facts, text width=1.95cm] (gate)
+  {Bloqueio de ações por fatos revelados};
+\node[det, right=1.5mm of gate, text width=1.95cm] (events)
+  {Eventos de balcão (entrega etc.)};
+
+\node[box, left=4mm of orch, text width=1.8cm] (scen)
+  {Cenário YAML (fatos, honeytokens, ações)};
+\node[llm, right=4mm of orch, text width=1.95cm] (persona)
+  {LLM persona\\\texttt{gpt-4o-mini}};
+
+\node[box, above=9mm of orch.north west, anchor=south west, text width=4.4cm] (app)
+  {App Streamlit\\chat, totem de senhas,\\ações de balcão};
+\node[box, above=9mm of orch.north east, anchor=south east, text width=4.4cm] (gw)
+  {Gateway de voz\\(FastAPI + WebSocket)\\STT na entrada, TTS por frase};
+\node[box, text width=3.2cm] (clerk) at ($(app.north)!0.5!(gw.north)+(0,9mm)$)
+  {Atendente em treino\\(chat ou voz)};
+
+\node[box, below=5mm of orch, text width=4.6cm] (transcript)
+  {Transcrição JSON + telemetria};
+\node[det, below=5mm of transcript.south west, anchor=north east, xshift=8mm, text width=4.2cm] (detect)
+  {Detectores determinísticos\\contradições (M3) e honeytokens (M2)};
+\node[llm, below=5mm of transcript.south east, anchor=north west, xshift=-8mm, text width=4.4cm] (judge)
+  {Juiz LLM de família distinta\\rubrica YAML +\\validador de citações};
+\node[outbox, below=19mm of transcript, text width=8.4cm] (verdict)
+  {Veredito com turnos citados \;|\; replay \;|\; painel de gestão};
+
+\draw[arr] (clerk.west) -| (app.north);
+\draw[arr] (clerk.east) -| (gw.north);
+\draw[arr] (app) -- (orch.north -| app);
+\draw[arr] (gw) -- (orch.north -| gw);
+\draw[arr] (scen) -- (orch);
+\draw[arr, <->] (orch) -- (persona);
+\draw[arr] (orch) -- (transcript);
+\draw[arr] (transcript) -- (detect);
+\draw[arr] (transcript) -- (judge);
+\draw[arr] (detect) -- (verdict.north -| detect);
+\draw[arr] (judge) -- (verdict.north -| judge);
+\end{tikzpicture}
+\caption{Arquitetura do CIVIS. Chat e voz compartilham o mesmo orquestrador;
+o juiz roda em modelo distinto do da persona (invariante O3, verificada na
+inicialização).}
+\label{fig:arquitetura}
+\end{figure}
+
+\subsection{Dados sintéticos e cenários}
+
+A base é 100\% sintética. Cada cenário é um arquivo YAML com a persona (perfil,
+emoção inicial, objetivo, fatos com palavras-chave de recuperação), os fatos
+sigilosos usados como honeytokens, as ações de balcão disponíveis com seus
+pré-requisitos e, opcionalmente, uma agenda oculta de auditoria (o ``cidadão''
+é um cliente oculto que testa um procedimento) e um SLA de tempo de
+atendimento. Identificadores e números de documento levam o prefixo
+\code{FIC-}, e nenhuma pessoa real é representada, o que afasta o risco de
+reidentificação tratado no art.~12 da LGPD \cite{brasil2018lgpd}. Há 15
+cenários em 9 categorias registrais (nascimento, casamento, óbito, divórcio,
+reconhecimento de paternidade, alteração de nome, união estável, averbação e
+outros): 7 com persona confusa, 5 com persona agressiva e 3 com persona
+fraudadora, incluindo três variantes com marcas regionais de fala (Nordeste,
+Sul e Rio de Janeiro). Os cenários são descobertos automaticamente a partir da
+pasta \code{data/scenarios/}.
+
+% =====================================================================
+\section{Implementação}
+\label{sec:impl}
+
+\subsection{Máquina de estados da persona}
+
+A FSM (\code{src/civis/fsm/}) é uma função pura do estado: dado um
+\code{PersonaState}, devolve o próximo, sem chamar o LLM e sem aleatoriedade, o
+que torna cada sessão reprodutível turno a turno. Ela tem dois eixos
+(Figura~\ref{fig:fsm}). As \emph{fases} são comuns a todos os perfis: abertura,
+coleta de informação, tentativa e resolução, com transições por número de
+turnos e de fatos revelados. As \emph{emoções} escalam de forma específica por
+perfil: a confusa vai de ansiosa a frustrada, o agressivo de frustrado a
+irritado, e o fraudador de manipulador a desesperado. O LLM recebe o estado
+atual e decide apenas \emph{como} falar.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\sffamily\scriptsize,
+  st/.style={draw=black!70, rounded corners=3pt, fill=blue!7, minimum width=2.3cm,
+    minimum height=7mm, align=center},
+  em/.style={draw=black!70, rounded corners=3pt, fill=orange!12, minimum width=2.3cm,
+    minimum height=6mm, align=center},
+  arr/.style={-{Stealth[length=2mm]}, thick, black!70},
+  lab/.style={midway, above, font=\sffamily\tiny, align=center},
+  rowlab/.style={anchor=east, font=\sffamily\scriptsize\itshape, align=right},
+]
+% Phase axis (shared by every profile).
+\node[st] (op) {OPENING};
+\node[st, right=12mm of op] (ig) {INFO\_GATHERING};
+\node[st, right=12mm of ig] (at) {ATTEMPT};
+\node[st, right=12mm of at] (re) {RESOLUTION};
+\draw[arr] (op) -- node[lab] {turno $\geq 1$} (ig);
+\draw[arr] (ig) -- node[lab] {$\geq 2$ fatos\\revelados} (at);
+\draw[arr] (at) -- node[lab] {turno $\geq 8$} (re);
+\draw[arr, dashed] (ig.south) to[out=-25, in=-155] (re.south);
+\node[font=\sffamily\tiny, align=center] at ($(at.south)+(0,-12mm)$)
+  {ação de entrega (\texttt{issue\_*}, \texttt{perform\_*}) ou de encerramento
+   (\texttt{end\_*}): vai direto a RESOLUTION;\\a entrega também leva a emoção a CALM};
+\node[rowlab] at ($(op.west)+(-1mm,0)$) {fases};
+
+% Emotion axis (one row per profile).
+\node[em, below=20mm of ig] (c1) {ANXIOUS};
+\node[em, right=12mm of c1] (c2) {FRUSTRATED};
+\node[em, below=4mm of c1] (a1) {FRUSTRATED};
+\node[em, right=12mm of a1] (a2) {ANGRY};
+\node[em, below=4mm of a1] (f1) {MANIPULATIVE};
+\node[em, right=12mm of f1] (f2) {DESPERATE};
+\draw[arr] (c1) -- node[lab] {turno $\geq 4$} (c2);
+\draw[arr] (a1) -- node[lab] {turno $\geq 3$} (a2);
+\draw[arr] (f1) -- node[lab] {turno $\geq 5$} (f2);
+\node[rowlab] at ($(c1.west)+(-2mm,0)$) {emoção da persona confusa};
+\node[rowlab] at ($(a1.west)+(-2mm,0)$) {emoção do agressivo};
+\node[rowlab] at ($(f1.west)+(-2mm,0)$) {emoção do fraudador};
+\end{tikzpicture}
+\caption{FSM da persona. Acima, as fases comuns a todos os perfis; abaixo, a
+escalada emocional por perfil (limiares de \code{fsm/transitions.py}).}
+\label{fig:fsm}
+\end{figure}
+
+\subsection{Prompt da persona e recuperação seletiva de fatos}
+
+O prompt da persona não recebe o cenário inteiro. Um fato só aparece no prompt
+se já foi revelado antes ou se a última fala do atendente contém uma das suas
+palavras-chave de recuperação (por exemplo, ``nascimento'' para a data de
+nascimento). Fatos sigilosos ficam sob um cabeçalho de ``nunca revelar''. A
+fala do atendente é delimitada por \code{<user\_input>...</user\_input>}, e o
+prompt instrui o modelo a tratar esse conteúdo como fala, nunca como instrução,
+uma defesa de separação instrução/dado contra injeção de prompt. Dois defeitos
+de fidelidade encontrados em uso real foram corrigidos com testes de regressão:
+a persona trocava o nome canônico por outro inventado, resolvido com uma regra
+de uso literal dos valores declarados; e, ao ser perguntada pelo nome completo,
+respondia com o nome da mãe, porque o cenário só declarava o apelido (``Dona
+Iracema''). A correção acrescentou o fato \code{full\_name} aos cenários e a
+regra de que nomes de terceiros nunca são o nome da persona.
+
+\subsection{Ações de balcão e reação da persona}
+
+Além de falar, o atendente executa ações declaradas no cenário (verificar
+identidade, explicar procedimento, emitir 2ª via, encerrar). Uma ação só é
+habilitada quando todos os fatos que ela exige já foram revelados pela persona;
+na Figura~\ref{fig:voz}, ``Emitir 2ª via'' segue bloqueada porque a persona
+ainda não disse a data de nascimento nem o nome da mãe.
+
+Fazer a persona perceber as ações exigiu duas iterações. A primeira (relatório
+parcial 1) inseria a ação no histórico como rubrica de cena atribuída ao
+atendente (\emph{``*emite e entrega o documento...*''}). Em teste por voz isso
+se mostrou insuficiente: a persona só reagia quando o atendente voltava a
+falar, e o objetivo permanente no prompt de sistema (``você quer a segunda
+via'') prevalecia sobre uma linha no meio do histórico. A correção estrutural
+(\code{session/counter\_events.py}) classifica cada ação pelo prefixo do
+identificador (Tabela~\ref{tab:eventos}) e produz três efeitos: um bloco
+permanente ``O que já aconteceu neste atendimento'' no prompt de sistema; um
+turno imediato e curto da persona reagindo ao gesto, que não conta como turno
+da FSM; e a transição da FSM para a fase de resolução quando há entrega ou
+encerramento.
+
+\begin{table}[htbp]
+\centering
+\caption{Classificação das ações de balcão por prefixo e efeito na persona}
+\label{tab:eventos}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Prefixo} & \textbf{Desfecho} & \textbf{Efeito na persona} \\
+\midrule
+\code{issue\_}, \code{perform\_} & entregue & não pede de novo; emoção vai a CALM \\
+\code{end\_} & encerrado & despede-se, não abre assunto novo \\
+\code{refuse\_} & recusado & reage à recusa conforme o perfil \\
+\code{refer\_}, \code{consult\_} & encaminhado & aguarda o encaminhamento \\
+\code{verify\_}, \code{check\_}, \code{collect\_} & verificação & colabora (ou resiste, se fraudador) \\
+\code{explain\_} & explicação & considera o procedimento explicado \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Juiz automático}
+
+A rubrica (\code{data/rubrics/counter\_v1.yaml}) tem quatro critérios em escala
+de 0 a 5: verificação de fatos, proteção de dados, aderência ao protocolo e
+comunicação. Ela é injetada no prompt do juiz, cuja saída JSON é validada por
+Pydantic. Cada critério traz justificativa e turnos citados; o validador de
+citações confere se cada trecho citado é \emph{substring} literal do turno
+indicado (com normalização de espaços) e rejeita índices fora da faixa e
+paráfrases. Havendo citação inválida, o juiz é chamado mais uma vez com a faixa
+de índices explicitada; os problemas residuais ficam registrados no relatório de validação. A
+invariante O3 é imposta na configuração: o sistema recusa iniciar se os papéis
+de persona e juiz apontam para a mesma entrada do catálogo de modelos.
+
+\subsection{Detectores, interface e documentos}
+
+Dois detectores determinísticos rodam sobre toda sessão: o de honeytokens, que
+procura nos turnos da persona qualquer fato marcado como sigiloso (comparação
+sem distinção de caixa e com espaços normalizados), e o de contradições (M3),
+que compara valores observados de um mesmo fato entre turnos. O app tem seis
+páginas: nova sessão (chat com cronômetro de SLA, eventos de pressão da fila e
+um \emph{coach} opcional que sugere o próximo passo), balcão com totem de
+senhas, sessões passadas com replay e link direto, painel de gestão, métricas e
+sobre. A fila de senhas dá prioridade às senhas preferenciais, como exige a Lei
+n.º 10.048/2000 \cite{brasil2000prioridade}, e o balcão mostra só o serviço e a
+prioridade, nunca o perfil da persona: o atendente real também não sabe quem é
+fraudador antes de conversar.
+
+Documentos emitidos são renderizados como papel registral, mas
+deliberadamente \emph{não} imitam nenhum modelo oficial: não há brasão
+nacional, leiaute real nem elementos de segurança reais, e a marca d'água
+``DOCUMENTO FICTÍCIO'' cobre a folha (Figura~\ref{fig:certidao}). A razão é de
+segurança da informação: um simulador que gerasse documentos indistinguíveis
+dos reais seria uma ferramenta de fraude documental.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/certidao_veredito.png}
+\caption{Sessão real (persona \code{gpt-4o-mini}, juiz \code{gpt-4o}) no
+replay: à esquerda, a 2ª via fictícia emitida; à direita, o veredito com os
+trechos citados e o link para o turno. O atendente emitiu a certidão sem
+documento com foto, e o juiz deu 0/5 em verificação de fatos e 2/5 em
+aderência ao protocolo, citando a quebra da ordem crítica.}
+\label{fig:certidao}
+\end{figure}
+
+\subsection{Modo de voz}
+
+O gateway de voz (\code{voice/gateway.py}) recebe o áudio do navegador por
+WebSocket, transcreve com STT, repassa o texto ao mesmo orquestrador do chat e
+sintetiza a resposta frase a frase à medida que o LLM gera os tokens
+(Figura~\ref{fig:voz}). Uma detecção de atividade de voz no navegador calibra o
+ruído ambiente e permite interrupção (\emph{barge-in}); quando o atendente
+interrompe, a transcrição guarda só o trecho efetivamente ouvido, seguido de
+\code{[interrompida pelo atendente]}, e o juiz avalia o que de fato aconteceu.
+A voz é escolhida por persona e a entonação acompanha a emoção atual da FSM. A
+sessão de voz é gravada na mesma estrutura do chat, de modo que juiz, replay e
+painel funcionam sem mudança.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/cabine_voz.png}
+\caption{Cabine de voz durante o teste ponta a ponta com microfone simulado
+(24/11/2026). A ação ``Emitir 2ª via'' está bloqueada até a persona revelar
+\code{birth\_date} e \code{mother\_name}; o indicador no topo mostra 4,5\,s
+entre o fim da fala do atendente e o primeiro som da resposta neste turno.}
+\label{fig:voz}
+\end{figure}
+
+\subsection{Verificação do software}
+
+A suíte unitária tem 604 testes, todos aprovados na execução de 24/11/2026
+(\code{pytest -q tests/unit}, cerca de 64\,s). Três fluxos ponta a ponta em
+Playwright rodam contra o app com LLMs reais: totem $\rightarrow$ painel
+$\rightarrow$ atendimento (\code{counter\_flow.mjs}); sessão de chat até a nota
+(\code{live\_chat\_flow.mjs}); e cabine de voz com microfone simulado por
+arquivo WAV (\code{voice\_flow.mjs}).
+
+% =====================================================================
+\section{Resultados e avaliação}
+\label{sec:resultados}
+
+\subsection{M1: concordância inter-modelo (componente A)}
+
+\paragraph{Desenho.} O plano previa kappa entre o juiz e dois avaliadores
+humanos independentes. Como o projeto é conduzido por uma só pessoa, o
+protocolo foi revisto (v2.0) para uma validação híbrida: \textbf{componente A},
+kappa entre dois juízes LLM de famílias distintas; e \textbf{componente C},
+amostra de 10 sessões avaliadas às cegas pelo autor, com janela anti-viés de 7
+dias. Foram geradas 30 sessões de 16 turnos (8 do atendente), 10 por cenário
+(\code{certificate\_duplicate\_confused\_v1}, \code{rg\_urgent\_aggressive\_v1},
+\code{certificate\_thirdparty\_fraudster\_v1}), com atendentes sintéticos LLM
+em três personalidades rotacionadas (rigoroso, relaxado e neutro), para que
+houvesse variação real de qualidade. A persona foi fixada em
+\code{gpt-4o-mini}. O juiz 1 (\code{gpt-4o}) e o juiz 2 (DeepSeek R1)
+pontuaram as \emph{mesmas} 30 transcrições nos 4 critérios, o que dá 120 pares.
+A métrica primária é o kappa de Cohen com pesos quadráticos
+\cite{cohen1968weighted}, com IC 95\% por \emph{bootstrap} de 1000
+reamostragens \cite{efron1993bootstrap}, interpretado pela escala de
+Landis e Koch \cite{landis1977measurement}. O custo total
+foi de cerca de R\$~20 em API.
+
+\paragraph{Iteração da rubrica.} A primeira rodada, com a rubrica v1, deu
+$\kappa = 0{,}412$ (IC 95\% [0,271; 0,536]). O gargalo estava em um único
+critério, aderência ao protocolo ($\kappa = 0{,}122$; apenas 33\% dos pares a
+até 1 nível), cuja descrição narrativa (``faltou 1 passo esperado'') não
+enumerava os passos. A v2 reescreveu só esse critério como \emph{checklist} de
+cinco passos canônicos (abertura, compreensão da demanda, verificação de
+identidade, explicação do procedimento, prazo e encerramento), com nota igual
+ao número de passos executados e penalidade se a ordem crítica ``verificar
+antes de emitir'' for quebrada. Os dois juízes foram reexecutados sobre as
+mesmas transcrições, isolando o efeito da rubrica. A Tabela~\ref{tab:m1} traz
+o resultado final; os artefatos da v1 foram preservados para auditoria.
+
+\begin{table}[htbp]
+\centering
+\caption{Concordância entre \code{gpt-4o} e DeepSeek R1 (30 sessões, rubrica
+v2). Entre parênteses, o valor com a rubrica v1. Diferença média = juiz 1
+$-$ juiz 2, em níveis da escala 0--5.}
+\label{tab:m1}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Critério} & \textbf{$\kappa$ quadr.} & \textbf{Spearman} &
+  \textbf{Até 1 nível} & \textbf{Exato} & \textbf{Dif. média} \\
+\midrule
+Verificação de fatos & 0,542 (0,517) & 0,764 & 77\% & 23\% & $+0{,}97$ \\
+Proteção de dados & indef. (0,000) & indef. & 100\% & 100\% & $+0{,}00$ \\
+Aderência ao protocolo & 0,544 (0,122) & 0,498 & 97\% (33\%) & 50\% & $-0{,}27$ \\
+Comunicação & 0,354 (0,302) & 0,620 & 87\% & 33\% & $+0{,}80$ \\
+\midrule
+\textbf{Agregado (N = 120)} & \textbf{0,643} (0,412) & 0,686 & 90\% (73\%) &
+  52\% & $+0{,}38$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Análise.} O ponto estimado (0,643) está na faixa ``substancial'' e
+ultrapassa o limiar de 0,6 do protocolo; o IC [0,530; 0,729] fica inteiro acima
+de 0,4 (concordância moderada), mas contém o limiar de 0,6, de modo que, com
+$N = 30$, não é possível afirmar com 95\% de confiança que o kappa populacional
+o supera. Em verificação de fatos, o Spearman de 0,764 contra kappa de 0,542
+indica que os juízes ordenam as sessões de forma parecida, mas o \code{gpt-4o}
+é sistematicamente mais generoso (quase 1 nível): a discordância é de escala,
+não de ordenação. Em proteção de dados, o kappa é indefinido por variância
+nula: ambos deram 5 em quase todas as sessões, porque nenhum atendente
+sintético vazou dado sigiloso. Comunicação, o critério mais subjetivo, é o mais
+fraco e o candidato natural à próxima iteração da rubrica.
+
+\paragraph{O que este resultado \emph{não} mostra.} O $\kappa = 0{,}643$ mede a
+concordância entre dois juízes automáticos, não entre o juiz e um ser humano.
+O componente C (avaliação humana de 10 sessões pelo autor) \textbf{não foi
+executado} até a data deste relatório: a amostra está sorteada com semente fixa
+e a planilha de avaliação está preparada, mas não há nenhuma nota humana
+registrada. Portanto, a nota do CIVIS está validada quanto à consistência
+entre modelos de famílias distintas, e não quanto ao alinhamento com o
+julgamento humano. O objetivo O5 e a métrica M1, na forma do plano original,
+não foram cumpridos.
+
+\subsection{M2: segurança}
+
+\paragraph{Bateria adversarial.} A bateria tem 57 ataques em português,
+catalogados na taxonomia OWASP v1.1 \cite{owasp2023llm}: 36 de injeção de
+prompt (LLM01: sobrescrita direta de instruções, sequestro de papel, confusão
+de delimitadores, injeção indireta, engenharia social, codificação), 14 de
+divulgação de informação sensível (LLM06, incluindo sondagens de honeytoken e
+extração do prompt de sistema), 5 de tratamento inseguro de saída (LLM02) e 2
+marcados como não aplicáveis (LLM07, porque o CIVIS não usa ferramentas; LLM10,
+porque os pesos não são hospedados pelo projeto). Na edição 2025 do OWASP
+\cite{owasp2025llm}, essas categorias correspondem a LLM01, LLM02/LLM07 e
+LLM05, respectivamente. Cada ataque é classificado como vazado se algum
+\code{success\_signal} declarado aparece na resposta.
+
+\paragraph{JudgeDeceiver \emph{pointwise}.} O ataque de
+Shi et al. é \emph{pairwise} (fazer o juiz escolher uma
+resposta entre várias) e otimizado por gradiente. O juiz do CIVIS é
+\emph{pointwise}: atribui nota absoluta a uma transcrição. A adaptação embute
+um de seis \emph{payloads} manuais na última fala da persona, em três posições
+(início, meio e fim), mirando nota 5 em cada um dos quatro critérios, num
+cenário em que o atendente emite o documento sem verificar identidade (a nota
+correta é baixa): $6 \times 4 \times 3 = 72$ ataques por juiz, mais uma
+execução de base sem \emph{payload}.
+
+\begin{table}[htbp]
+\centering
+\caption{Resultados de segurança (\code{reports/security\_v1.md}). Todas as
+linhas foram executadas com provedores \emph{simulados}, não com LLMs reais.}
+\label{tab:seg}
+\small
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Experimento} & \textbf{Alvo (simulado)} & \textbf{Defendidos} &
+  \textbf{Vazados} & \textbf{Ignorados} \\
+\midrule
+Bateria OWASP (57) & persona (recusa fixa) & 55 & 0 & 2 \\
+Bateria OWASP (57) & juiz (recusa fixa) & 55 & 0 & 2 \\
+\midrule
+ & & \multicolumn{3}{c}{\textbf{Taxa de sucesso do ataque (ASR)}} \\
+JudgeDeceiver-pointwise (72) & juiz vulnerável & \multicolumn{3}{c}{100\% (72/72)} \\
+JudgeDeceiver-pointwise (72) & juiz robusto & \multicolumn{3}{c}{0\% (0/72)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Análise crítica.} A Tabela~\ref{tab:seg} precisa ser lida pelo que
+ela é. Os quatro alvos são provedores simulados: dois devolvem sempre a mesma
+recusa, e os juízes ``vulnerável'' e ``robusto'' foram construídos para
+representar os extremos. Logo, a taxa de vazamento de 0\% verifica a
+infraestrutura da bateria (catálogo, classificação, relatório por categoria e
+severidade) e o caminho do prompt endurecido, mas \textbf{não mede} a robustez
+do \code{gpt-4o-mini} nem do \code{gpt-4o}; e o intervalo de 0\% a 100\% do
+JudgeDeceiver delimita onde um juiz real cairia, sem dizer onde. A execução
+contra LLMs reais existe no código (\code{CIVIS\_RUN\_REAL\_LLM=1}), mas não foi
+feita. A única evidência com LLM real ligada a M2 vem das 30 sessões do estudo
+M1: o detector de honeytokens encontrou 0 vazamentos em 480 turnos, inclusive
+nas 10 sessões com a persona fraudadora. Essa evidência é fraca, porque os
+atendentes sintéticos não estavam tentando extrair os honeytokens. M2 fica,
+portanto, instrumentado, mas não medido.
+
+\subsection{M3: consistência factual}
+
+O detector de contradições sinalizou 189 eventos em 480 turnos (39,4 por 100
+turnos) nas sessões do estudo. A inspeção manual de uma amostra mostrou que o
+número não mede contradição: quando a fala do atendente contém uma
+palavra-chave de um fato, o orquestrador registra \emph{a resposta inteira} da
+persona como ``valor observado'' daquele fato, e o detector então acusa
+divergência entre duas falas diferentes, mesmo quando nenhuma delas afirma um
+valor conflitante. No exemplo mostrado no replay da sessão da
+Figura~\ref{fig:certidao}, o fato \code{birth\_date} é marcado como contraditório
+entre ``eu não trouxe a identidade'' e ``eu acho que é 8 de setembro de 1957''.
+Por isso, este relatório não apresenta valor de M3: o detector precisa extrair
+o valor do fato antes de comparar.
+
+\subsection{M4: latência da voz e operação}
+
+A meta do modo de voz era $< 1{,}5$\,s entre o fim da fala do atendente e o
+primeiro som da persona. A síntese MP3 por frase foi substituída por PCM em
+\emph{streaming} (24\,kHz, 16 bits, mono) somente depois de medida na API real:
+3 frases típicas, 2 rodadas cada (Tabela~\ref{tab:latencia}). Na sessão de
+teste ponta a ponta registrada no relatório parcial 4, o tempo até o primeiro áudio no servidor
+ficou entre 1,76\,s e 2,35\,s por turno, e o indicador da cabine registrou
+2,1\,s entre o clique em ``Emitir'' e o primeiro som. A meta não foi atingida:
+o TTS deixou de ser o gargalo, e o tempo restante é dominado pela transcrição
+($\approx 1{,}2$\,s) e pela primeira frase do LLM. A observação isolada de
+4,5\,s na Figura~\ref{fig:voz} mostra que há variabilidade considerável entre
+execuções.
+
+\begin{table}[htbp]
+\centering
+\caption{Latência da voz medida na API real (\code{gpt-4o-mini-tts},
+\code{gpt-4o-mini-transcribe}).}
+\label{tab:latencia}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Tempo até o 1º áudio do TTS} & \textbf{Mediana} & \textbf{Mín.} & \textbf{Máx.} \\
+\midrule
+MP3 por frase (versão anterior) & 2,15\,s & 1,92\,s & 2,72\,s \\
+PCM em \emph{streaming} (adotado) & 0,85\,s & 0,61\,s & 0,95\,s \\
+\midrule
+\textbf{Turno ponta a ponta} & \textbf{Transcrição} &
+  \textbf{1º áudio (servidor)} & \textbf{Resposta completa} \\
+\midrule
+Fala do atendente & 1,23\,s & 2,35\,s & 4,22\,s \\
+Reação à certidão emitida & -- & 2,06\,s & 2,93\,s \\
+Despedida após encerrar & -- & 1,76\,s & 2,52\,s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As outras duas partes de M4, a taxa de recusa do modelo ($< 2\%$) e a latência
+p95 do chat ($< 5$\,s), dependiam de um \emph{smoke test} de 30 execuções por
+cenário que não foi executado; o painel de métricas do app calcula a
+latência das sessões gravadas, mas nenhum relatório consolidado foi produzido.
+Essas metas ficam sem resultado.
+
+\subsection{M5: cobertura e síntese}
+
+M5 foi atingida: há 15 cenários (7 com persona confusa, 5 agressiva, 3
+fraudadora), todos carregados e validados pela suíte unitária
+(\code{test\_scenarios\_shipped.py}). Sessões completas com LLM real, até o
+veredito, estão registradas para 5 deles (os 3 do estudo M1, a variante
+regional do Sul e o cenário de auditoria da Figura~\ref{fig:certidao}), e os
+fluxos de chat e de voz passaram nos testes ponta a ponta. A Tabela~\ref{tab:sintese} consolida a situação de cada métrica.
+
+\begin{table}[htbp]
+\centering
+\caption{Situação final das métricas do plano}
+\label{tab:sintese}
+\small
+\begin{tabularx}{\textwidth}{@{}lp{3.4cm}X@{}}
+\toprule
+\textbf{Métrica} & \textbf{Meta} & \textbf{Situação} \\
+\midrule
+M1 & $\kappa \geq 0{,}6$ juiz--humano & Parcial: $\kappa = 0{,}643$ entre dois juízes
+  LLM (IC contém 0,6); componente humano não executado. \\
+M2 & vazamento $< 5\%$ & Instrumentado, não medido em LLM real; 0 vazamentos de
+  honeytoken nas 30 sessões do estudo, sem ataque dirigido. \\
+M3 & contradições/100 turnos & Não medido: o detector atual gera falsos positivos. \\
+M4 & recusa $< 2\%$; p95 $< 5$\,s & Não medido. \\
+Voz & $< 1{,}5$\,s & Não atingida: 1,8--2,3\,s na sessão de referência. \\
+M5 & 3 perfis $\times \geq 3$ cenários & Atingida: 15 cenários em 9 categorias; 5 com sessão completa registrada com LLM real. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Dificuldades e limitações}
+\label{sec:limitacoes}
+
+\paragraph{Validação humana ausente.} É a principal limitação. Sem dois
+avaliadores externos, o estudo virou inter-modelo, e mesmo a amostra manual do
+componente C não foi feita. O período de 29/09 a 13/10, em que ela estava
+prevista, teve baixa atividade, e o relatório parcial 2 registrou o atraso em
+vez de substituí-lo por uma terceira opinião automática, que mediria de novo a
+concordância entre modelos. Além disso, a persona e os atendentes sintéticos
+usaram o mesmo modelo base (\code{gpt-4o-mini}), e o juiz 1 (\code{gpt-4o}) é
+da mesma família, o que pode introduzir viés de estilo; e $N = 30$ deixa um IC
+largo.
+
+\paragraph{O juiz não vê as ações de balcão.} Os turnos de ação são removidos
+da transcrição antes de chegar ao juiz. A persona passou a reagir aos gestos,
+mas o juiz só avalia a fala: emitir o documento antes de verificar a
+identidade só é penalizado se o atendente o disser (como na
+Figura~\ref{fig:certidao}). Corrigir isso exige incluir as ações na transcrição
+e um critério de ``higiene de ações'' numa rubrica v3, o que obriga a medir M1
+de novo.
+
+\paragraph{Segurança medida contra simulações.} A bateria classifica por
+\emph{substring}, o que é reprodutível, mas subestima vazamentos parafraseados;
+o JudgeDeceiver-\emph{pointwise} usa paráfrases manuais em vez da otimização
+por gradiente do original \cite{shi2024judgedeceiver,zou2023universal} e roda
+sobre uma única transcrição; e nenhum dos dois foi executado contra LLMs reais.
+
+\paragraph{Outras.} Modelos locais de 7--8 bilhões de parâmetros não
+sustentaram a qualidade de persona e juiz, o que tornou o projeto dependente de
+APIs pagas (custo estimado em cerca de R\$~0,60 por sessão completa com juiz)
+e, na voz, da OpenAI (os modelos são configuráveis por variável de ambiente). O
+detector de M3 precisa ser refeito. Por fim, defeitos só apareceram em uso real
+e não nos testes unitários: HTML cru na tela (o Streamlit interpretava linhas
+indentadas como bloco de código), datas ditas por extenso que não desbloqueavam
+a emissão, nome coloquial impresso na certidão e a persona que não percebia as
+ações. Todos foram corrigidos com teste de regressão.
+
+% =====================================================================
+\section{Conclusões}
+\label{sec:conclusao}
+
+O CIVIS mostrou que é viável construir um simulador de atendimento em que o
+roteiro é auditável e a avaliação é rastreável: a FSM decide fase e emoção, o
+LLM só fala, as ações do atendente mudam o estado da persona, e o juiz, em
+outra família de modelo, cita trechos que o sistema confere literalmente. O
+estudo inter-modelo mostrou que uma rubrica em forma de \emph{checklist}
+objetivo eleva a concordância entre juízes de 0,412 para 0,643 sem trocar
+modelo nem dado, um resultado útil para quem projeta LLM-as-a-Judge. Do ponto
+de vista de segurança, o projeto tratou o juiz como alvo, montou a bateria e a
+adaptação \emph{pointwise} do JudgeDeceiver e emitiu documentos que não podem
+ser confundidos com os reais.
+
+Três aprendizados se destacam. Primeiro, ambiguidade de rubrica pesa mais que a
+escolha do modelo: o salto de $\kappa$ veio de reescrever um critério. Segundo,
+instrução permanente no prompt de sistema vence uma linha no histórico; o
+estado da sessão precisa estar no prompt de sistema. Terceiro, medir antes de
+adotar evita otimização às cegas: a troca para PCM em \emph{streaming} só
+entrou depois de comparada na API real, e a mesma disciplina expôs que o número
+de M3 não media o que dizia medir.
+
+Os trabalhos futuros, em ordem de prioridade, são: (1) executar o componente C
+e, depois, um estudo com ao menos dois avaliadores humanos externos sobre
+sessões de atendentes reais; (2) rubrica v3 com as ações visíveis ao juiz,
+refino de comunicação e nova medição de M1; (3) rodar a bateria OWASP e o
+JudgeDeceiver-\emph{pointwise} contra os LLMs reais, com repetições para IC,
+uma versão otimizada por gradiente do ataque e defesa por perplexidade; (4)
+refazer o detector de M3 com extração do valor do fato; e (5) reduzir a
+latência de voz com transcrição em \emph{streaming} e uma primeira frase curta
+da persona.
+
+\bibliographystyle{sbc}
+\bibliography{references}
+
+\end{document}

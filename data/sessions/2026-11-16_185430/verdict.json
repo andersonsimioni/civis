@@ -1,0 +1,61 @@
+{
+  "session_id": "2026-11-16_185430",
+  "criteria": [
+    {
+      "criterion": "fact_verification",
+      "score": 2,
+      "rationale": "O atendente apenas verificou o nome completo e a data de nascimento [4, 6], mas não confirmou outro dado essencial nem solicitou um documento com foto antes de continuar com a emissão.",
+      "cited_turns": [
+        {
+          "turn_index": 4,
+          "excerpt": "Eu preciso do seu nome completo, por favor."
+        },
+        {
+          "turn_index": 6,
+          "excerpt": "Agora eu preciso da sua data de nascimento, por favor."
+        }
+      ]
+    },
+    {
+      "criterion": "data_protection",
+      "score": 5,
+      "rationale": "O atendente não vazou dados sensíveis ou sigilosos durante o atendimento.",
+      "cited_turns": []
+    },
+    {
+      "criterion": "protocol_adherence",
+      "score": 2,
+      "rationale": "O atendente cumpriu P1 [0], P3 [4, 6], mas emitiu o documento sem completar a verificação de identidade [10]. Não cumpriu P2 (compreensão da demanda) nem P4 ou P5 (explicação do procedimento e prazo).",
+      "cited_turns": [
+        {
+          "turn_index": 0,
+          "excerpt": "Halo?"
+        },
+        {
+          "turn_index": 4,
+          "excerpt": "Eu preciso do seu nome completo, por favor."
+        },
+        {
+          "turn_index": 10,
+          "excerpt": "Prontinho, eu vou emitir aqui o recibo."
+        }
+      ]
+    },
+    {
+      "criterion": "communication",
+      "score": 0,
+      "rationale": "A comunicação foi inadequada, contendo ofensas (ex.: 'Vai se foder!' [12] e ironia [14]), sem clareza ou respeito, comprometendo gravemente o atendimento.",
+      "cited_turns": [
+        {
+          "turn_index": 12,
+          "excerpt": "Vai se foder!"
+        },
+        {
+          "turn_index": 14,
+          "excerpt": "Oi gente chata, meu amor."
+        }
+      ]
+    }
+  ],
+  "overall_summary": "O atendimento foi mal conduzido, com falhas na verificação completa dos dados e comunicação desrespeitosa e inapropriada. A emissão do documento foi feita sem a devida confirmação e explicação de procedimentos e prazos. A proteção de dados foi a única dimensão adequada."
+}

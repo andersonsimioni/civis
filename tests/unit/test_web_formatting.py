@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from civis.web.formatting import (
     criterion_label,
+    format_average_score,
     format_currency_usd,
     format_latency_ms,
     format_percent,
@@ -92,3 +93,10 @@ def test_owasp_label_translates_known_key() -> None:
 
 def test_owasp_label_passes_through_unknown() -> None:
     assert owasp_label("LLM99_new") == "LLM99_new"
+
+
+def test_format_average_score_keeps_the_0_to_5_scale() -> None:
+    # Regression: a 4.75 average used to render as "10.0 / 5,0" because the
+    # display shim doubled the value and never halved it back.
+    assert format_average_score(4.75) == "4.8 / 5,0"
+    assert format_average_score(None) == "—"

@@ -28,6 +28,7 @@ from html import escape
 import streamlit as st
 
 from civis.session.storage import SessionTranscript
+from civis.web.document_view import has_structured_fields, render_document_html
 from civis.web.formatting import format_session_datetime
 from civis.web.state import HIGHLIGHT_TURN_KEY
 
@@ -76,7 +77,7 @@ def _render_turn_html(
     the persona is an LLM — we never trust its output as literal markup.
     """
     speaker_label = "Atendente" if speaker == "agent" else "Cidadão"
-    speaker_icon = "👤" if speaker == "agent" else "🧑‍💼"
+    speaker_icon = "🧑‍💼" if speaker == "agent" else "🗣️"
     bubble_class = "civis-turn-agent" if speaker == "agent" else "civis-turn-persona"
     safe_content = escape(content).replace("\n", "<br>")
     friendly_ts = escape(format_session_datetime(timestamp))
@@ -100,7 +101,7 @@ def _render_action_html(
     Render one Phase D+++ action turn as a bordered card.
 
     The stored content is a JSON payload — see
-    civis.web.pages.new_session._action_turn_content. When the
+    civis.web.views.new_session._action_turn_content. When the
     payload includes a document block, its body is rendered
     inline inside a monospace <pre> so the historic view of a past
     session shows the exact same document the trainee saw at emission
@@ -124,7 +125,9 @@ def _render_action_html(
         f'</div>'
     )
     body_bits: list[str] = [f'<div class="civis-action-label">{label}</div>']
-    if isinstance(document, dict):
+    if isinstance(document, dict) and has_structured_fields(document):
+        body_bits.append(render_document_html(document))
+    elif isinstance(document, dict):
         doc_title = escape(str(document.get("title", "Documento emitido")))
         doc_body = escape(str(document.get("body", "")))
         body_bits.append(

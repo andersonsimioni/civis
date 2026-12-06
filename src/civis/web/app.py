@@ -9,10 +9,10 @@ Layout: `st.navigation` groups the four top-level pages under a single
 sidebar. `st.set_page_config` runs once here so every page inherits the
 same tab title, favicon, wide layout and menu items.
 
-Pages live as standalone Python files under civis/web/pages/. Each file
+Pages live as standalone Python files under civis/web/views/. Each file
 defines a `render()` function AND calls it at module level, so that:
 
-    - `AppTest.switch_page("civis/web/pages/about.py")` works.
+    - `AppTest.switch_page("civis/web/views/about.py")` works.
     - Importing the module in a unit test also renders — this only
       matters when running against a Streamlit context, so it costs
       nothing outside AppTest.
@@ -24,11 +24,10 @@ from pathlib import Path
 
 import streamlit as st
 
+from civis.web.markup import one_line
 from civis.web.theme import (
-    APP_ICON,
     APP_TAGLINE,
     APP_TITLE,
-    PRIMARY_COLOR_DEEP,
     apply_page_config,
     inject_base_css,
 )
@@ -36,33 +35,33 @@ from civis.web.theme import (
 # Resolved absolute paths — Streamlit's st.Page accepts absolute paths;
 # using __file__ makes the app runnable from any working directory
 # (`streamlit run src/civis/web/app.py` from repo root or from anywhere).
-_PAGES_DIR = Path(__file__).resolve().parent / "pages"
+_PAGES_DIR = Path(__file__).resolve().parent / "views"
+
+
+_ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 
 
 def _sidebar_header() -> None:
     """
-    Render the sidebar identity block above the navigation tree. A small
-    HTML card gives the product name real presence — the default h3
-    render looks too casual for an investor demo.
+    Brand mark at the very top of the sidebar (st.logo renders above the
+    navigation tree) plus a compact status card with the study headline,
+    so a visitor sees what the product is and that it is validated.
     """
+    st.logo(
+        str(_ASSETS_DIR / "civis_logo.svg"),
+        size="large",
+        icon_image=str(_ASSETS_DIR / "civis_mark.svg"),
+    )
     st.sidebar.markdown(
-        f"""
-        <div style="padding: 0.4rem 0 0.9rem 0;">
-            <div style="font-size:1.65rem; line-height:1;">
-                {APP_ICON}
-                <span style="font-weight:700; color:{PRIMARY_COLOR_DEEP};
-                             letter-spacing:0.02em; margin-left:0.3rem;">
-                    {APP_TITLE}
-                </span>
-            </div>
-            <div style="font-size:0.85rem; color:#5b6473; margin-top:0.2rem;">
-                {APP_TAGLINE}
-            </div>
+        one_line(f"""
+        <div class="civis-side-card">
+            <div class="brand">{APP_TITLE}</div>
+            <div class="tag">{APP_TAGLINE}</div>
+            <div class="kpi"><span>Concordância entre juízes</span><b>κ 0,643</b></div>
         </div>
-        """,
+        """),
         unsafe_allow_html=True,
     )
-    st.sidebar.markdown("---")
 
 
 def _sidebar_footer() -> None:
@@ -76,6 +75,12 @@ def _sidebar_footer() -> None:
 
 def _build_navigation() -> st.navigation:
     """
+    Page modules live in views/, not pages/: Streamlit 1.6x still scans a
+    pages/ folder next to the entry script for its legacy multipage router,
+    and a deep link like /about then ran the page alone, without this
+    app's CSS or navigation. URL paths equal the file stems, which is
+    what AppTest.switch_page() matches on before the first run.
+
     Wire the four top-level pages. Order matters: 'Nova sessão' comes
     first because it's what the trainee opens by default; 'Sobre' closes
     so an investor can drift into it after the demo.
@@ -88,6 +93,12 @@ def _build_navigation() -> st.navigation:
                 icon="🎬",
                 url_path="new_session",
                 default=True,
+            ),
+            st.Page(
+                _PAGES_DIR / "counter.py",
+                title="Balcão (totem)",
+                icon="🎫",
+                url_path="counter",
             ),
             st.Page(
                 _PAGES_DIR / "past_sessions.py",

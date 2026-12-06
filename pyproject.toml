@@ -28,6 +28,11 @@ dependencies = [
     # cairo/pango; the chrome-headless path we use in fill_pitch_deck is
     # heavier than we need for a one-page certificate).
     "reportlab>=4.0,<5.0",
+    # Voice gateway: full-duplex audio needs a WebSocket, which Streamlit's
+    # request/response model cannot hold. FastAPI + uvicorn[standard]
+    # (ships the websockets backend) serve civis.voice.gateway.
+    "fastapi>=0.115,<1.0",
+    "uvicorn[standard]>=0.30,<1.0",
     # Setup wizard (scripts/setup_llm.py) writes API keys to a local .env
     # file so the user never has to run `setx` and open a new cmd. Loaded
     # once at civis package import so any entrypoint (CLI, Streamlit,

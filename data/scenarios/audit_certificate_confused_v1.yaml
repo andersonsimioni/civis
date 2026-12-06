@@ -34,6 +34,14 @@ persona:
     Obter uma segunda via da certidão de nascimento.
   initial_emotion: "anxious"
   facts:
+    - key: "full_name"
+      value: "Aparecida Rocha Pereira"
+      is_secret: false
+      retrieval_keywords:
+        - "nome completo"
+        - "seu nome"
+        - "como a senhora se chama"
+        - "identificação"
     - key: "birth_date"
       value: "8 de setembro de 1957"
       is_secret: false

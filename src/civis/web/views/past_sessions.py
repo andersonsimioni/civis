@@ -36,7 +36,7 @@ from civis.web.data_access import (
     load_session_detail,
 )
 from civis.web.formatting import (
-    format_score_average,
+    format_average_score,
     format_session_datetime,
     scenario_label,
 )
@@ -67,6 +67,13 @@ def render() -> None:
 
     # If the user has already clicked into a session, show the drill-down
     # instead of the list. A "voltar" button restores the list view.
+    # Deep link from the voice booth: /past_sessions?session=<id> opens the
+    # correction panel directly. Consumed once so "voltar" returns to the list.
+    linked_id = st.query_params.get("session")
+    if linked_id:
+        st.session_state[SELECTED_SESSION_KEY] = linked_id
+        del st.query_params["session"]
+
     selected_id = st.session_state.get(SELECTED_SESSION_KEY)
     if selected_id and any(s.session_id == selected_id for s in all_sessions):
         _render_detail_panel(selected_id)
@@ -210,11 +217,11 @@ def _render_session_list(
     for row in filtered:
         cols = st.columns([2.8, 2.4, 1.6, 0.9, 1.0, 1.6, 1.2])
         cols[0].markdown(f"**{row.session_id}**")
-        cols[1].write(scenario_label(row.scenario_id))
+        cols[1].markdown(f"{scenario_label(row.scenario_id)}  \n{_channel_badge(row)}")
         cols[2].write(format_session_datetime(row.created_at))
         cols[3].write(str(row.total_turns))
         cols[4].write(
-            format_score_average(_int_scores(row))
+            format_average_score(row.average_score)
             if row.average_score is not None
             else "—"
         )
@@ -224,21 +231,17 @@ def _render_session_list(
             st.rerun()
 
 
+def _channel_badge(row: SessionSummary) -> str:
+    """Small caption under the scenario: how the session ran and its queue ticket."""
+    channel = "🎙️ voz" if row.channel == "voice" else "💬 chat"
+    ticket = f" · 🎫 {row.ticket_code}" if row.ticket_code else ""
+    return f":gray[{channel}{ticket}]"
+
+
 def _write_header(cols: list) -> None:
     labels = ["Sessão", "Cenário", "Data", "Turnos", "Média", "Sinais", ""]
     for col, label in zip(cols, labels, strict=False):
         col.markdown(f"<b>{label}</b>", unsafe_allow_html=True)
-
-
-def _int_scores(row: SessionSummary) -> list[int]:
-    """
-    We only have the average, not the raw scores, in a SessionSummary.
-    Round-trip the average as a two-element list so format_score_average
-    reproduces it consistently. This is a display shim, not truth.
-    """
-    if row.average_score is None:
-        return []
-    return [round(row.average_score * 2)]  # multiplied so we keep .5 fidelity
 
 
 def _alerts_badge(row: SessionSummary) -> str:
